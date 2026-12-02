@@ -30,7 +30,7 @@ export class FloatingWindowUI {
 
   children: HTMLElement[];
 
-  data: object | undefined;
+  data: any;
 
   constructor(config: FloatingWindowUIConfig) {
     this.state = {
@@ -46,7 +46,7 @@ export class FloatingWindowUI {
       transX: config.startPos.x,
       transY: config.startPos.y
     }
-    
+
     this.children = config.children;
 
     const window = document.createElement("div");
@@ -190,16 +190,18 @@ class LayerCreationWindowsUI {
 
       children: [activationConfig, shapeConfig],
       attrs: undefined,
-      stylesObject: { zIndex: this.baseZindex },
+      stylesObject: { zIndex: this.baseZindex + 1 },
       startPos: { x: 0, y: 0 }
     });
 
-     const numberInput1 = new NumberInputUI({
+     const numberInput = new NumberInputUI({
       rootSelector: undefined,
       rootElement: shapeNumberInputs,
 
       initial: 1, min: 1, max: 1000
      });
+
+    
     
   }
 }
