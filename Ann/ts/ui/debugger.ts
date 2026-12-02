@@ -24,8 +24,8 @@ export class DebuggerUI {
           <div class="label">Performance</div>
 
           <!-- Values updated by editor.js -->
-          <div id="debugger-fps" class="value"></div>
-          <div id="debugger-deltaFrameTime" class="value"></div>
+          <div id="debugger-fps" class="value">00&nbsp;fps</div>
+          <div id="debugger-deltaFrameTime" class="value">∆&nbsp;00.00&nbsp;ms</div>
         </div>
 
         <button id="debugger-toggle-btn">

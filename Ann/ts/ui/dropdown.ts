@@ -14,7 +14,10 @@ export class DropdownUI {
   private callback: () => void;
 
   private listToggled: boolean = false;
-  
+
+
+  element: HTMLElement;
+
   constructor(config: DropdownUIConfig) {
     this.value = config.options[config.initialValueIndex] as string;
     this.callback = () => {};
@@ -100,6 +103,8 @@ export class DropdownUI {
 
     if (config.rootSelector) document.querySelector(config.rootSelector!)!.append(root);
     else config.rootElement!.append(root);
+
+    this.element = root;
   }
 
   getValue() {

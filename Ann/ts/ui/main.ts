@@ -14,7 +14,7 @@ import { Vector3, Quaternion } from "@babylonjs/core/Maths/math.vector";
 
 import { NumberInputUI } from "./number-input";
 import { DropdownUI } from "./dropdown";
-import { FloatingWindowUI } from "./floating-window";
+import { FloatingWindowUI, LayerCreationWindowsUI } from "./floating-window";
 
 import { Network } from "../structure";
 import { Layer } from "@babylonjs/core";
@@ -69,7 +69,7 @@ interface BuilderUI {
     addLayer: HTMLButtonElement;
   }
 
-  createLayerWindows: LayerCreationMenu[];
+  layerCreationWindowsManager: LayerCreationWindowsUI;
 
   settings: {
     forwardDirButtons: {
@@ -79,6 +79,7 @@ interface BuilderUI {
     };
   }
 }
+
 
 type LayerCreationMenu = FloatingWindowUI;
 
@@ -100,8 +101,6 @@ interface UIState {
 
   builder: {
     panelToggled: boolean;
-
-    createLayerWindowStates: LayerCreationMenuState[]; //multiple can be open at once
 
     settings: {
       forwardDirection: ForwardDirection;
@@ -144,8 +143,6 @@ export class UI {
       builder: {
         panelToggled: false,
 
-        createLayerWindowStates: [],
-
         settings: {
           forwardDirection: ForwardDirection.PositiveX
         }
@@ -173,7 +170,10 @@ export class UI {
         addLayer: document.querySelector(builderConfig.actionButtonSelectors.addLayerSelector)!
       },
 
-      createLayerWindows: [],
+      layerCreationWindowsManager: new LayerCreationWindowsUI({
+        maxWindows: 5,
+        baseZindex:
+      }),
 
       settings: {
         forwardDirButtons: {
@@ -368,7 +368,7 @@ export class UI {
 
     this.builderUI.createLayerWindows.push(window);
 
-    const initialState: LayerCreationMenuState = {
+    window.data = {
       activation: "Linear",
       shape: {
         forward: 1,
@@ -376,8 +376,6 @@ export class UI {
         horizontal: 1
       }
     };
-
-    this.state.builder.createLayerWindowStates.push(initialState);
     //Init End
 
     //Events Start

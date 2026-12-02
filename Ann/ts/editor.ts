@@ -196,9 +196,7 @@ shapeConfig.append(shapeLabel, shapeNumberInputs);
   const ui = new UI(settingsConfig, builderConfig);
   //Tests End
 
-  engine.runRenderLoop(() => {
-    scene.render();
-  });
+  engine.runRenderLoop(() => { scene.render(); });
 
   //@ts-ignore
   window.net = () => net;
@@ -208,6 +206,15 @@ shapeConfig.append(shapeLabel, shapeNumberInputs);
 
   window.addEventListener("resize", () => {
     engine?.resize();
+
+    const sseDisplay = getComputedStyle(document.querySelector(".small-screen-error")!).display;
+
+    if (sseDisplay == "none") {
+      engine.runRenderLoop(() => {});
+    }
+    else if (sseDisplay == "flex") {
+      engine.runRenderLoop(() => { scene.render(); });
+    }
   });
 
   window.addEventListener("dblclick", () => { document.documentElement.requestFullscreen(); });

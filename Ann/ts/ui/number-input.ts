@@ -22,7 +22,9 @@ export class NumberInputUI {
 
   private decrementIntervalId: number | undefined;
   private decrementTimeoutId: number | undefined;
-  
+
+
+  element: HTMLElement;
 
   constructor(config: NumberInputConfig) {
     //Init Start
@@ -178,6 +180,8 @@ export class NumberInputUI {
     decrementer.addEventListener("pointerleave", decup);
     decrementer.addEventListener("pointercancel", decup);
     //Decrementer End
+
+    this.element = numInputDiv;
   }
 
   getValue() {
