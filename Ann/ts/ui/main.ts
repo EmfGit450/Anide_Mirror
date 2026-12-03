@@ -172,7 +172,12 @@ export class UI {
 
       layerCreationWindowsManager: new LayerCreationWindowsUI({
         maxWindows: 5,
-        baseZindex:
+        baseZindex: 3,
+
+        spawnStartPos: {
+          x: window.width / 2 - 104,
+          y: window.height / 2 - 136
+        }
       }),
 
       settings: {
@@ -300,7 +305,7 @@ export class UI {
 
     //Layer Creation Windows Start
     this.builderUI.actions.addLayer.addEventListener("click", () => {
-      this.newCreateLayerWindow(crypto.randomUUID());
+      this.builderUI.layerCreationWindowsManager.newWindow();
     });
     //Layer Creation Windows End
 

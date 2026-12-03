@@ -84,7 +84,7 @@ export class FloatingWindowUI {
       </svg>
     `;
 
-    dragger.style.cursor = "move"; 
+    dragger.style.cursor = "move";
 
     document.addEventListener("pointerdown", (e) => {
       if (!dragger.contains(e.target as Node)) return;
@@ -141,7 +141,7 @@ interface LayerCreationWindowsUIConfig {
   spawnStartPos: { x: number, y: number };
 }
 
-class LayerCreationWindowsUI {
+export class LayerCreationWindowsUI {
   windows: FloatingWindowUI[];
 
   windowCount: number;
@@ -200,8 +200,6 @@ class LayerCreationWindowsUI {
 
       initial: 1, min: 1, max: 1000
      });
-
-    
     
   }
 }
