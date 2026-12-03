@@ -169,7 +169,7 @@ export class Network {
       `0_${meshId}`,
       {
         diameter: 2,
-        segments: 8,
+        segments: 7,
       },
       this.scene
     );

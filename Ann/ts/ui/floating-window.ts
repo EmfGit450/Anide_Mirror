@@ -131,7 +131,7 @@ interface LayerCreationWindowsUIConfig {
   spawnStartPos: { x: number, y: number };
 }
 
-class LayerCreationWindowsUI {
+export class LayerCreationWindowsUI {
   windows: FloatingWindowUI[];
 
   windowCount: number;
