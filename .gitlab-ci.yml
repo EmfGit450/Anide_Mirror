@@ -7,7 +7,7 @@ pages:
   - npm run build
   - cd ..
   - mkdir -p public
-  - cp -r Ann public/
+  - cp -r Main public/
   - cp index.* public/
   artifacts:
     paths:
