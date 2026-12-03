@@ -1,6 +1,11 @@
 pages:
+  image: node:lts
   stage: deploy
   script:
+  - cd Ann
+  - npm ci
+  - npm run build
+  - cd ..
   - mkdir -p public
   - cp -r Ann public/
   - cp index.* public/

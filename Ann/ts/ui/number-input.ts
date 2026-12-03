@@ -1,14 +1,14 @@
-type None = undefined;
-
 type CommitBool = boolean;
 
 interface NumberInputConfig {
   rootSelector: string | undefined;
   rootElement: HTMLElement | undefined;
-  
+
+  stylesObject: object | undefined;
+
   initial: number;
-  min: number | None;
-  max: number | None;
+  min: number | undefined;
+  max: number | undefined;
 }
 
 export class NumberInputUI {
@@ -16,26 +16,23 @@ export class NumberInputUI {
 
   private callback: (next: number) => CommitBool | boolean;
 
-  
+
   private incrementIntervalId: number | undefined;
   private incrementTimeoutId: number | undefined;
 
   private decrementIntervalId: number | undefined;
   private decrementTimeoutId: number | undefined;
 
-
-  element: HTMLElement;
-
   constructor(config: NumberInputConfig) {
     //Init Start
     this.value = config.initial ?? 1;
-    
+
     //@ts-ignore
     this.callback = (next: number): CommitBool => { return true; };
 
     console.assert(!config.rootSelector && !config.rootElement, "rootSelector and rootElement are undefined, no root to append to");
     console.assert(config.rootSelector != null && config.rootElement != null, "rootSelector and rootElement are defined, root ambiguity");
-    
+
     const numInputDiv = document.createElement("div");
     numInputDiv.classList.add("number-input");
     numInputDiv.innerHTML = `
@@ -57,6 +54,8 @@ export class NumberInputUI {
     if (config.rootSelector) document.querySelector(config.rootSelector!)!.append(numInputDiv);
     else config.rootElement!.append(numInputDiv);
 
+    Object.assign(numInputDiv.style, config.stylesObject);
+
     const incrementer = numInputDiv.children[0]! as HTMLButtonElement;
     const valueEl = numInputDiv.children[1]!;
     const decrementer = numInputDiv.children[2]! as HTMLButtonElement;
@@ -70,14 +69,14 @@ export class NumberInputUI {
     //Incrementer Start
     incrementer.addEventListener("pointerdown", () => {
       if(this.callback(this.value + 1) == false) return;
-      
+
       if (this.value == config.max) return;
       this.value += 1;
       valueEl!.textContent = `${this.value}`;
-      
+
       this.incrementIntervalId = setInterval(() => {
         if(this.callback(this.value + 1) == false) return;
-        
+
         if (this.value == config.max) return;
         this.value += 1;
         valueEl!.textContent = `${this.value}`;
@@ -85,21 +84,21 @@ export class NumberInputUI {
 
       this.incrementTimeoutId = setTimeout(() => {
         clearInterval(this.incrementIntervalId);
-        
+
         this.incrementIntervalId = setInterval(() => {
           if(this.callback(this.value + 1) == false) return;
-          
+
           if (this.value == config.max) return;
           this.value += 1;
           valueEl!.textContent = `${this.value}`;
         }, 150);
-        
+
         this.incrementTimeoutId = setTimeout(() => {
           clearInterval(this.incrementIntervalId);
-          
+
           this.incrementIntervalId = setInterval(() => {
             if (this.callback(this.value + 1) == false) return;
-            
+
             if (this.value == config.max) return;
             this.value += 1;
             valueEl!.textContent = `${this.value}`;
@@ -118,23 +117,23 @@ export class NumberInputUI {
         this.incrementTimeoutId = undefined;
       }
     }
-    
+
     incrementer.addEventListener("pointerup", incup);
     incrementer.addEventListener("pointerleave", incup);
     incrementer.addEventListener("pointercancel", incup);
     //Incrementer End
-    
+
     //Decrementer Start
     decrementer.addEventListener("pointerdown", () => {
       if (this.callback(this.value - 1) == false) return;
-      
+
       if (this.value == config.min) return;
       this.value -= 1;
       valueEl!.textContent = `${this.value}`;
-      
+
       this.decrementIntervalId = setInterval(() => {
         if (this.callback(this.value - 1) == false) return;
-        
+
         if (this.value == config.min) return;
         this.value -= 1;
         valueEl!.textContent = `${this.value}`;
@@ -142,21 +141,21 @@ export class NumberInputUI {
 
       this.decrementTimeoutId = setTimeout(() => {
         clearInterval(this.decrementIntervalId);
-        
+
         this.decrementIntervalId = setInterval(() => {
           if (this.callback(this.value - 1) == false) return;
-          
+
           if (this.value == config.min) return;
           this.value -= 1;
           valueEl!.textContent = `${this.value}`;
         }, 150);
-        
+
         this.decrementTimeoutId = setTimeout(() => {
           clearInterval(this.decrementIntervalId);
-          
+
           this.decrementIntervalId = setInterval(() => {
             if (this.callback(this.value - 1) == false) return;
-            
+
             if (this.value == config.min) return;
             this.value -= 1;
             valueEl!.textContent = `${this.value}`;
@@ -175,13 +174,11 @@ export class NumberInputUI {
         this.decrementTimeoutId = undefined;
       }
     }
-    
+
     decrementer.addEventListener("pointerup", decup);
     decrementer.addEventListener("pointerleave", decup);
     decrementer.addEventListener("pointercancel", decup);
     //Decrementer End
-
-    this.element = numInputDiv;
   }
 
   getValue() {

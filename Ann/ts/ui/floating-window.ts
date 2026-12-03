@@ -57,17 +57,7 @@ export class FloatingWindowUI {
       if (config.attrs.classlist) config.attrs.classlist.forEach(classStr => { window.classList.add(classStr); });
     }
 
-    Object.assign(window.style, {
-      width:"208px",
-      height: "272px",
-      background: "#0d0d0dfa",
-      padding: "0.8rem",
-      border: "1px solid #fff",
-      borderRadius: "0.7rem",
-      zIndex: "3"
-    });
-
-    //Modifies default
+    //Modifies styles set by css/ui-components.css
     Object.assign(window.style, config.stylesObject);
 
     window.style.position = "fixed";
@@ -141,7 +131,7 @@ interface LayerCreationWindowsUIConfig {
   spawnStartPos: { x: number, y: number };
 }
 
-export class LayerCreationWindowsUI {
+class LayerCreationWindowsUI {
   windows: FloatingWindowUI[];
 
   windowCount: number;

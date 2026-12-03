@@ -115,8 +115,6 @@ export class Network {
     this.NeuronMaterial.specularColor = new Color3(0, 0, 0);
     this.NeuronMaterial.specularPower = 1;
     this.NeuronMaterial.disableLighting = false;
-
-    this.scene.registerBeforeRender(() => {});
   }
 
   parseNetworkAsArray() {
