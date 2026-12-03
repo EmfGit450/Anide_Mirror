@@ -2,7 +2,7 @@ pages:
   image: node:lts
   stage: deploy
   script:
-  - cd Ann
+  - cd Main
   - npm ci
   - npm run build
   - cd ..
