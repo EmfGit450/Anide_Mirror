@@ -4,6 +4,8 @@ interface DropdownUIConfig {
   rootSelector: string | undefined;
   rootElement: HTMLElement | undefined;
 
+  stylesObject: object | undefined;
+
   initialValueIndex: number;
   options: string[];
 }
@@ -14,9 +16,6 @@ export class DropdownUI {
   private callback: () => void;
 
   private listToggled: boolean = false;
-
-
-  element: HTMLElement;
 
   constructor(config: DropdownUIConfig) {
     this.value = config.options[config.initialValueIndex] as string;
@@ -38,14 +37,16 @@ export class DropdownUI {
           </svg>
         </button>
       </div>
-      
+
       <div class="dropdown-item-list"></div>
     `;
+
+    Object.assign(root.style, config.stylesObject);
 
     const valueTogglerDiv = root.children[0] as HTMLDivElement;
 
     const toggler = valueTogglerDiv.children[1] as HTMLButtonElement;
-    
+
     const list = root.children[1] as HTMLDivElement;
 
     config.options.forEach(option => {
@@ -57,12 +58,12 @@ export class DropdownUI {
       }
 
       item.textContent = option;
-      
+
       list.append(item);
 
       item.onclick = () => {
         if (item.classList.contains("selected")) return;
-        
+
         item.classList.add("selected");
 
         for (let i = 0; i < list.children.length; i++) {
@@ -76,11 +77,11 @@ export class DropdownUI {
 
         this.value = item.textContent;
         valueTogglerDiv.children[0]!.textContent = this.value;
-        
+
         this.callback();
       }
     });
-    
+
     gsap.set(list, { transformOrigin: "50% 0%", scaleY: 0 });
 
     (list.children[0] as HTMLSpanElement).style.marginTop = "0.7rem";
@@ -103,8 +104,6 @@ export class DropdownUI {
 
     if (config.rootSelector) document.querySelector(config.rootSelector!)!.append(root);
     else config.rootElement!.append(root);
-
-    this.element = root;
   }
 
   getValue() {

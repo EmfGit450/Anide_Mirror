@@ -339,7 +339,7 @@ export class UI {
     this.state.builder.settings.forwardDirection = dir;
   }
 
-  newCreateLayerWindow(id: string) {
+   /* newCreateLayerWindow(id: string) {
     //Init Start
     const activationConfig = document.createElement("div");
     activationConfig.classList.add("activation-config");
@@ -392,6 +392,6 @@ export class UI {
       initialValueIndex: 0
     });
     //Events End
-  }
+  } */
 
 }
