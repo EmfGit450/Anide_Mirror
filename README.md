@@ -1,7 +1,7 @@
 # Anide
 
 > [!note]
-> Ann is currently **still in development**
+> Anide is currently **still in development**
 > and is **unfit for use**
 
 Anide, a tool to make, train, infer, and inspect small, generic, artificial neural networks visually.
