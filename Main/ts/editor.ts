@@ -18,6 +18,7 @@ import { UI } from "./ui/main";
 import { DebuggerUI } from "./ui/debugger";
 
 import { FloatingWindowUI } from "./ui/floating-window";
+import { type Mesh } from "@babylonjs/core/Meshes/mesh";
 
 
 //Init Start
@@ -202,6 +203,14 @@ shapeConfig.append(shapeLabel, shapeNumberInputs);
   window.net = () => net;
   //@ts-ignore
   window.ui = () => ui;
+
+  const totalVertices = scene.meshes.reduce(
+    (total, mesh) => total + mesh.getTotalVertices(),
+    0
+  );
+
+  console.log(totalVertices);
+
   //Debugger End
 
   window.addEventListener("resize", () => {
