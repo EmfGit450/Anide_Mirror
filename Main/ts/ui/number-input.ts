@@ -30,8 +30,10 @@ export class NumberInputUI {
     //@ts-ignore
     this.callback = (next: number): CommitBool => { return true; };
 
-    console.assert(!config.rootSelector && !config.rootElement, "rootSelector and rootElement are undefined, no root to append to");
-    console.assert(config.rootSelector != null && config.rootElement != null, "rootSelector and rootElement are defined, root ambiguity");
+    console.assert(
+      (config.rootSelector == null) != (config.rootElement == null),
+      "Either rootSelector or rootElement must be provided"
+    );
 
     const numInputDiv = document.createElement("div");
     numInputDiv.classList.add("number-input");

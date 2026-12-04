@@ -19,10 +19,12 @@ export class DropdownUI {
 
   constructor(config: DropdownUIConfig) {
     this.value = config.options[config.initialValueIndex] as string;
-    this.callback = () => {};
+    this.callback = () => { };
 
-    console.assert(!config.rootSelector && !config.rootElement, "rootSelector and rootElement are undefined, no root to append to");
-    console.assert(config.rootSelector != null && config.rootElement != null, "rootSelector and rootElement are defined, root ambiguity");
+    console.assert(
+      (config.rootSelector == null) != (config.rootElement == null),
+      "Either rootSelector or rootElement must be provided"
+    );
 
     const root = document.createElement("div");
     root.classList.add("dropdown");

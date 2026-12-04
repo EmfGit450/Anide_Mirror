@@ -180,16 +180,30 @@ export class LayerCreationWindowsUI {
 
       children: [activationConfig, shapeConfig],
       attrs: undefined,
-      stylesObject: { zIndex: this.baseZindex + 1 },
+
+      stylesObject: {
+        color: "#fff",
+        fontFamily: "DM Sans",
+        zIndex: this.baseZindex + 1
+      },
+
       startPos: { x: 0, y: 0 }
     });
 
-     const numberInput = new NumberInputUI({
+    const numberInputConfig = {
       rootSelector: undefined,
       rootElement: shapeNumberInputs,
 
+      stylesObject: {
+        color: "#fff"
+      },
+
       initial: 1, min: 1, max: 1000
-     });
-    
+    };
+
+    const forward = new NumberInputUI(numberInputConfig);
+    const vertical = new NumberInputUI(numberInputConfig);
+    const horizontal = new NumberInputUI(numberInputConfig);
+
   }
 }
