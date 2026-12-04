@@ -156,10 +156,10 @@ async function Main() {
     }
   };
 
-  
+
 
   new DebuggerUI({ rootSelector: ".debugger", bjsEngine: engine });
-  
+
 
   const activationConfig = document.createElement("div");
 activationConfig.classList.add("activation-config");
@@ -186,13 +186,13 @@ shapeConfig.append(shapeLabel, shapeNumberInputs);
     rootSelector: ".main-c",
     children: [activationConfig, shapeConfig],
     attrs: undefined,
-    styleString: undefined,
-    
+    stylesObject: undefined,
+
     startPos: { x: 300, y: 300}
   });
 
   console.log(fw);
-  
+
   const ui = new UI(settingsConfig, builderConfig);
   //Tests End
 
@@ -210,10 +210,10 @@ shapeConfig.append(shapeLabel, shapeNumberInputs);
     const sseDisplay = getComputedStyle(document.querySelector(".small-screen-error")!).display;
 
     if (sseDisplay == "none") {
-      engine.runRenderLoop(() => {});
+      engine?.runRenderLoop(() => {});
     }
     else if (sseDisplay == "flex") {
-      engine.runRenderLoop(() => { scene.render(); });
+      engine?.runRenderLoop(() => { scene.render(); });
     }
   });
 
