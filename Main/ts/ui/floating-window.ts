@@ -1,4 +1,5 @@
 import { NumberInputUI } from "./number-input";
+import { DropdownUI } from "./dropdown";
 
 interface FloatingWindowUIConfig {
   rootSelector: string;
@@ -158,7 +159,6 @@ export class LayerCreationWindowsUI {
     activationConfig.classList.add("activation-config");
 
     const activationLabel = document.createElement("label");
-    activationLabel.classList.add("sub");
     activationLabel.textContent = "Activation";
 
     activationConfig.append(activationLabel);
@@ -167,7 +167,6 @@ export class LayerCreationWindowsUI {
     shapeConfig.classList.add("shape-config");
 
     const shapeLabel = document.createElement("label");
-    shapeLabel.classList.add("sub");
     shapeLabel.textContent = "Shape";
 
     const shapeNumberInputs = document.createElement("div");
@@ -182,21 +181,30 @@ export class LayerCreationWindowsUI {
       attrs: undefined,
 
       stylesObject: {
-        color: "#fff",
-        fontFamily: "DM Sans",
         zIndex: this.baseZindex + 1
       },
 
       startPos: { x: 0, y: 0 }
     });
 
+    const activationDropdown = new DropdownUI({
+      rootSelector: undefined,
+      rootElement: activationConfig,
+
+      stylesObject: undefined,
+
+      options: [
+        "Linear", "Sigmoid", "Tanh", "Mish", "Swish",
+        "Softplus", "ReLU", "LeakyReLU", "GELU", "ELU", "Softmax"
+      ],
+      initialValueIndex: 0
+    });
+
     const numberInputConfig = {
       rootSelector: undefined,
       rootElement: shapeNumberInputs,
 
-      stylesObject: {
-        color: "#fff"
-      },
+      stylesObject: { color: "#fff" },
 
       initial: 1, min: 1, max: 1000
     };

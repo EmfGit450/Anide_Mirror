@@ -175,8 +175,8 @@ export class UI {
         baseZindex: 3,
 
         spawnStartPos: {
-          x: window.width / 2 - 104,
-          y: window.height / 2 - 136
+          x: 70,
+          y: 50
         }
       }),
 

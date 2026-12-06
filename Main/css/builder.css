@@ -12,7 +12,6 @@
   padding: 1rem;
   opacity: 0;
 
-  font-family: "DM Sans";
   color: #fff;
 
   user-select: none;
@@ -137,7 +136,6 @@
   border-radius: 0.5rem;
   border: 1px solid #fff;
 
-  font-family: "DM Sans";
   color: #fff;
   user-select: none;
 }

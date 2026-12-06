@@ -18,11 +18,24 @@
 .number-input-decrementer:active {
   box-shadow: none;
 }
+
+.number-input-value {
+  width: 2.1rem;
+
+  padding: 0.1rem;
+  border-radius: 0.3rem;
+
+  background: #fff;
+  color: #000;
+  text-align: center;
+}
 /*End*/
 
 /*Dropdown UI*/
 .dropdown {
   position: relative;
+
+  user-select: none;
 }
 
 .dropdown-value-and-toggler {
@@ -84,6 +97,8 @@ button.dropdown-toggler:active {
 
 span.dropdown-list-option {
   padding-inline: 0.2rem;
+
+  cursor: pointer;
 }
 
 span.dropdown-list-option.selected {
@@ -97,11 +112,12 @@ span.dropdown-list-option.selected {
 .floating-window {
   width: 208px;
   height: 272px;
-  background: #0d0d0dfa;
   padding: 0.8rem;
   border: 1px solid #fff;
   border-radius: 0.7rem;
-  z-index: 3;
+
+  background: #0d0d0dfa;
+  color: #fff;
 }
 
 .floating-window button {
