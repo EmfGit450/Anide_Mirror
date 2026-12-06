@@ -30,6 +30,8 @@ body {
   height: 100%;
   width: 100%;
   overflow: hidden;
+
+  font-family: "DM Sans";
 }
 
 body {
@@ -76,8 +78,7 @@ body {
   background: #000;
   box-shadow: 0.2rem 0.2rem 1rem #1f1f1f;
 
-  font-family: "DM Sans";
-  color: white;
+  color: #fff;
 }
 /*End*/
 
@@ -126,7 +127,6 @@ button:active {
   z-index: 10000;
 
   padding: 2rem;
-  font-family: "DM Sans";
   font-size: var(--fs-s);
   font-weight: 400;
   color: #fff;

@@ -18,7 +18,6 @@ import { UI } from "./ui/main";
 import { DebuggerUI } from "./ui/debugger";
 
 import { FloatingWindowUI } from "./ui/floating-window";
-import { type Mesh } from "@babylonjs/core/Meshes/mesh";
 
 
 //Init Start
@@ -56,68 +55,6 @@ async function Main() {
 
   //Tests Start (AI assistance used for quick testing)
   const net = new Network(scene);
-
-  //@ts-ignore
-  const layer0: LayerData = {
-    pos: [0, 0, 0],
-    shape: [1, 8, 8],
-  };
-
-  //@ts-ignore
-  const layer1: LayerData = {
-    pos: [21, 0, 0],
-    shape: [1, 4, 4],
-    activation: ActivationType.Softplus,
-  };
-
-  //@ts-ignore
-  const layer2: LayerData = {
-    pos: [31.5, 0, 0],
-    shape: [1, 5, 5],
-    activation: ActivationType.Softplus,
-  };
-
-  //@ts-ignore
-  const layer3: LayerData = {
-    pos: [38.5, 0, 0],
-    shape: [1, 10, 1],
-    activation: ActivationType.Softplus,
-  };
-
-  net.newLayer(layer0);
-  net.newLayer(layer1);
-  net.newLayer(layer2);
-  net.newLayer(layer3);
-
-  //@ts-ignore
-  net.newConnection({
-    type: ConnectionType.Dense,
-    input: layer0,
-    output: layer1,
-  });
-
-  //@ts-ignore
-  net.newConnection({
-    type: ConnectionType.Dense,
-    input: layer1,
-    output: layer2,
-  });
-
-  //@ts-ignore
-  net.newConnection({
-    type: ConnectionType.Dense,
-    input: layer2,
-    output: layer3,
-  });
-
-  //@ts-ignore
-  net.newConnection({
-    type: ConnectionType.ResidualTransform,
-    input: layer0,
-    output: layer3,
-  });
-
-  console.log(net.parseNetworkAsArray(), net);
 
 
   const settingsConfig = {
@@ -160,39 +97,6 @@ async function Main() {
 
 
   new DebuggerUI({ rootSelector: ".debugger", bjsEngine: engine });
-
-
-  const activationConfig = document.createElement("div");
-activationConfig.classList.add("activation-config");
-
-const activationLabel = document.createElement("label");
-activationLabel.classList.add("sub");
-activationLabel.textContent = "Activation";
-
-activationConfig.append(activationLabel);
-
-  const shapeConfig = document.createElement("div");
-shapeConfig.classList.add("shape-config");
-
-const shapeLabel = document.createElement("label");
-shapeLabel.classList.add("sub");
-shapeLabel.textContent = "Shape";
-
-const shapeNumberInputs = document.createElement("div");
-shapeNumberInputs.classList.add("shape-number-inputs");
-
-shapeConfig.append(shapeLabel, shapeNumberInputs);
-
-  const fw = new FloatingWindowUI({
-    rootSelector: ".main-c",
-    children: [activationConfig, shapeConfig],
-    attrs: undefined,
-    stylesObject: undefined,
-
-    startPos: { x: 300, y: 300}
-  });
-
-  console.log(fw);
 
   const ui = new UI(settingsConfig, builderConfig);
   //Tests End
