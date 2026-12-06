@@ -78,6 +78,7 @@ export class NumberInputUI {
       this.incrementIntervalId = undefined;
 
       document.removeEventListener("pointerup", stopIncrementing);
+      document.addEventListener("pointerleave", stopIncrementing);
       document.removeEventListener("pointercancel", stopIncrementing);
     };
 
@@ -128,6 +129,7 @@ export class NumberInputUI {
       this.decrementIntervalId = undefined;
 
       document.removeEventListener("pointerup", stopDecrementing);
+      document.addEventListener("pointerleave", stopDecrementing);
       document.removeEventListener("pointercancel", stopDecrementing);
     };
 
