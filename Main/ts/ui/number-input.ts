@@ -13,19 +13,23 @@ interface NumberInputConfig {
 
 export class NumberInputUI {
   private value: number;
+  private min: number;
+  private max: number;
 
   private callback: (next: number) => CommitBool | boolean;
 
-
   private incrementIntervalId: number | undefined;
-  private incrementTimeoutId: number | undefined;
+  private incrementStartedAt: number = 0;
 
   private decrementIntervalId: number | undefined;
-  private decrementTimeoutId: number | undefined;
+  private decrementStartedAt: number = 0;
 
   constructor(config: NumberInputConfig) {
     //Init Start
     this.value = config.initial ?? 1;
+
+    this.min = config.min ?? -Infinity;
+    this.max = config.max ?? Infinity;
 
     //@ts-ignore
     this.callback = (next: number): CommitBool => { return true; };
@@ -63,123 +67,109 @@ export class NumberInputUI {
     const decrementer = numInputDiv.children[2]! as HTMLButtonElement;
 
     this.setValue = (num: number) => {
-      this.value = Math.min(config.max ?? Infinity, Math.max(config.min ?? -Infinity, num));
+      this.value = Math.min(this.max, Math.max(this.min, num));
       valueEl.textContent = `${this.value}`;
     }
     //Init End
 
     //Incrementer Start
+    const stopIncrementing = () => {
+      if (this.incrementIntervalId !== undefined) clearTimeout(this.incrementIntervalId);
+      this.incrementIntervalId = undefined;
+
+      document.removeEventListener("pointerup", stopIncrementing);
+      document.removeEventListener("pointercancel", stopIncrementing);
+    };
+
+    const incrementOnce = (): boolean => {
+      if (this.value >= this.max) return false;
+
+      const nextValue = this.value + 1;
+      if (this.callback(nextValue) === false) return false;
+
+      this.value = nextValue;
+      valueEl!.textContent = String(this.value);
+      return this.value < this.max;
+    };
+
+    const scheduleNextIncrement = (delay: number) => {
+      this.incrementIntervalId = setTimeout(() => {
+        if (!incrementOnce()) {
+          stopIncrementing();
+          return;
+        }
+
+        const elapsed = performance.now() - this.incrementStartedAt;
+        const interval = elapsed < 1100 ? 150
+                       : elapsed < 1700 ? 30
+                       : 8;
+
+        scheduleNextIncrement(interval);
+      }, delay);
+    };
+
     incrementer.addEventListener("pointerdown", () => {
-      if(this.callback(this.value + 1) == false) return;
+      stopIncrementing();
 
-      if (this.value == config.max) return;
-      this.value += 1;
-      valueEl!.textContent = `${this.value}`;
+      if (!incrementOnce()) return;
 
-      this.incrementIntervalId = setInterval(() => {
-        if(this.callback(this.value + 1) == false) return;
+      this.incrementStartedAt = performance.now();
+      document.addEventListener("pointerup", stopIncrementing);
+      document.addEventListener("pointerleave", stopIncrementing);
+      document.addEventListener("pointercancel", stopIncrementing);
 
-        if (this.value == config.max) return;
-        this.value += 1;
-        valueEl!.textContent = `${this.value}`;
-      }, 600);
-
-      this.incrementTimeoutId = setTimeout(() => {
-        clearInterval(this.incrementIntervalId);
-
-        this.incrementIntervalId = setInterval(() => {
-          if(this.callback(this.value + 1) == false) return;
-
-          if (this.value == config.max) return;
-          this.value += 1;
-          valueEl!.textContent = `${this.value}`;
-        }, 150);
-
-        this.incrementTimeoutId = setTimeout(() => {
-          clearInterval(this.incrementIntervalId);
-
-          this.incrementIntervalId = setInterval(() => {
-            if (this.callback(this.value + 1) == false) return;
-
-            if (this.value == config.max) return;
-            this.value += 1;
-            valueEl!.textContent = `${this.value}`;
-          }, 30);
-        }, 600)
-      }, 500);
+      scheduleNextIncrement(500);
     });
-
-    const incup = () => {
-      if (this.incrementIntervalId) {
-        clearInterval(this.incrementIntervalId);
-        this.incrementIntervalId = undefined;
-      }
-      if (this.incrementTimeoutId) {
-        clearTimeout(this.incrementTimeoutId);
-        this.incrementTimeoutId = undefined;
-      }
-    }
-
-    incrementer.addEventListener("pointerup", incup);
-    incrementer.addEventListener("pointerleave", incup);
-    incrementer.addEventListener("pointercancel", incup);
     //Incrementer End
 
     //Decrementer Start
+    const stopDecrementing = () => {
+      if (this.decrementIntervalId !== undefined) clearTimeout(this.decrementIntervalId);
+      this.decrementIntervalId = undefined;
+
+      document.removeEventListener("pointerup", stopDecrementing);
+      document.removeEventListener("pointercancel", stopDecrementing);
+    };
+
+    const decrementOnce = (): boolean => {
+      if (this.value <= this.min) return false;
+
+      const nextValue = this.value - 1;
+      if (this.callback(nextValue) === false) return false;
+
+      this.value = nextValue;
+      valueEl!.textContent = String(this.value);
+      return this.value > this.min;
+    };
+
+    const scheduleNextDecrement = (delay: number) => {
+      this.decrementIntervalId = setTimeout(() => {
+        if (!decrementOnce()) {
+          stopDecrementing();
+          return;
+        }
+
+        const elapsed = performance.now() - this.decrementStartedAt;
+        const interval = elapsed < 1100 ? 150
+                       : elapsed < 1700 ? 30
+                       : 8;
+
+        scheduleNextDecrement(interval);
+      }, delay);
+    };
+
     decrementer.addEventListener("pointerdown", () => {
-      if (this.callback(this.value - 1) == false) return;
+      stopDecrementing();
 
-      if (this.value == config.min) return;
-      this.value -= 1;
-      valueEl!.textContent = `${this.value}`;
+      if (!decrementOnce()) return;
 
-      this.decrementIntervalId = setInterval(() => {
-        if (this.callback(this.value - 1) == false) return;
+      this.decrementStartedAt = performance.now();
+      document.addEventListener("pointerup", stopDecrementing);
+      document.addEventListener("pointerleave", stopDecrementing);
+      document.addEventListener("pointercancel", stopDecrementing);
 
-        if (this.value == config.min) return;
-        this.value -= 1;
-        valueEl!.textContent = `${this.value}`;
-      }, 600);
-
-      this.decrementTimeoutId = setTimeout(() => {
-        clearInterval(this.decrementIntervalId);
-
-        this.decrementIntervalId = setInterval(() => {
-          if (this.callback(this.value - 1) == false) return;
-
-          if (this.value == config.min) return;
-          this.value -= 1;
-          valueEl!.textContent = `${this.value}`;
-        }, 150);
-
-        this.decrementTimeoutId = setTimeout(() => {
-          clearInterval(this.decrementIntervalId);
-
-          this.decrementIntervalId = setInterval(() => {
-            if (this.callback(this.value - 1) == false) return;
-
-            if (this.value == config.min) return;
-            this.value -= 1;
-            valueEl!.textContent = `${this.value}`;
-          }, 30);
-        }, 600)
-      }, 500);
+      scheduleNextDecrement(500);
     });
-
-    const decup = () => {
-      if (this.decrementIntervalId) {
-        clearInterval(this.decrementIntervalId);
-        this.decrementIntervalId = undefined;
-      }
-      if (this.decrementTimeoutId) {
-        clearTimeout(this.decrementTimeoutId);
-        this.decrementTimeoutId = undefined;
-      }
-    }
-
-    decrementer.addEventListener("pointerup", decup);
-    decrementer.addEventListener("pointerleave", decup);
-    decrementer.addEventListener("pointercancel", decup);
     //Decrementer End
   }
 
