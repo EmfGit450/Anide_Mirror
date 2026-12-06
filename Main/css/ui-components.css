@@ -3,15 +3,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.2rem;
 }
 
 .number-input-incrementer,
 .number-input-decrementer {
-  background: none;
   width: 1.8rem;
   height: 1rem;
   border: 0;
+
+  background: none;
+
+  cursor: pointer;
 }
 
 .number-input-incrementer:active,
@@ -55,11 +57,18 @@
 }
 
 .dropdown-toggler {
-  background: transparent;
-  box-shadow: none;
   width: 1.8rem;
   height: 1.8rem;
   border: 0px solid #000;
+
+  background: transparent;
+  box-shadow: none;
+
+  cursor: pointer;
+}
+
+.dropdown-toggler svg {
+  scale: 0.85;
 }
 
 button.dropdown-toggler:active {
@@ -71,7 +80,6 @@ button.dropdown-toggler:active {
 .dropdown-item-list {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
 
   overflow: scroll;
   scrollbar-color: #0000 #0000;
@@ -97,6 +105,7 @@ button.dropdown-toggler:active {
 
 span.dropdown-list-option {
   padding-inline: 0.2rem;
+  padding-block: 0.15rem;
 
   cursor: pointer;
 }
