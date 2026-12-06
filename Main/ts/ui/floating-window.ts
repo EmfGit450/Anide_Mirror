@@ -1,5 +1,5 @@
 import { NumberInputUI } from "./number-input";
-import { DropdownUI } from "./dropdown";
+import { ActivationDropdownUI } from "./dropdown";
 
 interface FloatingWindowUIConfig {
   rootSelector: string;
@@ -157,17 +157,21 @@ export class LayerCreationWindowsUI {
 
     const activationConfig = document.createElement("div");
     activationConfig.classList.add("activation-config");
+    activationConfig.style.userSelect = "none";
 
     const activationLabel = document.createElement("label");
     activationLabel.textContent = "Activation";
+    activationLabel.style.fontSize = "var(--fs-m)";
 
     activationConfig.append(activationLabel);
 
     const shapeConfig = document.createElement("div");
     shapeConfig.classList.add("shape-config");
+    shapeConfig.style.userSelect = "none";
 
     const shapeLabel = document.createElement("label");
     shapeLabel.textContent = "Shape";
+    shapeLabel.style.fontSize = "var(--fs-m)";
 
     const shapeNumberInputs = document.createElement("div");
     shapeNumberInputs.classList.add("shape-number-inputs");
@@ -181,17 +185,22 @@ export class LayerCreationWindowsUI {
       attrs: undefined,
 
       stylesObject: {
+        display: "flex",
+        flexDirection: "column",
+        gap: "1.5rem",
         zIndex: this.baseZindex + 1
       },
 
       startPos: { x: 0, y: 0 }
     });
 
-    const activationDropdown = new DropdownUI({
+    const activationDropdown = new ActivationDropdownUI({
       rootSelector: undefined,
       rootElement: activationConfig,
 
-      stylesObject: undefined,
+      stylesObject: {
+        transform: "translateY(0.3rem)"
+      },
 
       options: [
         "Linear", "Sigmoid", "Tanh", "Mish", "Swish",

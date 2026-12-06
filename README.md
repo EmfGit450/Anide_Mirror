@@ -2,7 +2,7 @@
 
 > [!note]
 > Anide is currently **still in development**
-> and is **unfit for use**
+> and is **not ready for use**
 
 Anide, a tool to make, train, infer, and inspect small, generic, artificial neural networks visually.
 

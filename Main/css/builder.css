@@ -67,10 +67,6 @@
   gap: 1rem;
 }
 
-#forward-dir-icon:active {
-  transform: scale(1);
-}
-
 .forward-dir-options {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -82,8 +78,15 @@
   width: 1.8rem;
   height: 1.8rem;
   border-radius: 0.7rem;
-  color: #fff;
   box-shadow: 0 0 1rem #333;
+
+  color: #fff;
+
+  cursor: pointer;
+}
+
+#forward-dir-icon:active {
+  transform: scale(1);
 }
 
 #px-dir { background: radial-gradient(ellipse, #f00, #600); }

@@ -39,7 +39,7 @@ export class NumberInputUI {
     numInputDiv.classList.add("number-input");
     numInputDiv.innerHTML = `
       <button class="number-input-incrementer">
-        <svg viewBox="0 0 6 6" transform="translateY(3px)">
+        <svg viewBox="0 0 6 6">
           <path d="M 1 5 L 3 3 M 3 3 L 5 5" stroke-linejoin="round" stroke-linecap="round" stroke="#fff"/>
         </svg>
       </button>
@@ -47,7 +47,7 @@ export class NumberInputUI {
       <label class="number-input-value" class="number-input">${this.value}</label>
 
       <button class="number-input-decrementer">
-        <svg viewBox="0 0 6 6" transform="translateY(-3px)">
+        <svg viewBox="0 0 6 6" >
           <path d="M 1 5 L 3 3 M 3 3 L 5 5" stroke-linejoin="round" stroke-linecap="round" stroke="#fff" transform-origin="center" transform="rotate(180)"/>
         </svg>
       </button>
