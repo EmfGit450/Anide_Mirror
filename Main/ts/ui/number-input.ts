@@ -104,7 +104,7 @@ export class NumberInputUI {
             if (this.value == config.max) return;
             this.value += 1;
             valueEl!.textContent = `${this.value}`;
-          }, 60);
+          }, 30);
         }, 600)
       }, 500);
     });
@@ -161,7 +161,7 @@ export class NumberInputUI {
             if (this.value == config.min) return;
             this.value -= 1;
             valueEl!.textContent = `${this.value}`;
-          }, 60);
+          }, 30);
         }, 600)
       }, 500);
     });
