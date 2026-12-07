@@ -317,41 +317,29 @@ const bottom = bezier([
   p(0.01,  -0.10),
 ]);
 
-const s = 0.7;
-const shaftR = 0.01;
-
-const shoulderRadius = 0.06 * s;
-const shoulderY      = 0.05 * s;
-const tipY           = 0.12 * s;
+const shoulderRadius = 0.06;
+const shoulderY = 0.045;
 
 const head = [
-  // 1. Flare (unchanged)
+  // 1. THE GREEN LINE (Axle to Base)
+  // This curve smoothly flares out from the shaft and ends perfectly horizontal.
   ...bezier([
-    p(shaftR, 0.01),
-    p(shaftR, 0.03),
-    p(0.042,  0.022),
-    p(shoulderRadius, shoulderY),
+    p(0.01, 0.015),       
+    p(0.01, 0.03),        // Pulls straight up to keep the shaft vertical
+    p(0.03, shoulderY),   // Sweeps outward
+    p(shoulderRadius, shoulderY), // Ends flat at the shoulder
   ], 32).slice(1),
 
-  // 2. Base corner fillet (unchanged)
+  // 2. THE ARROWHEAD (Corners and Sides)
+  // Notice the first control point: p(0.04, shoulderY).
+  // By pulling it straight horizontally to the left, we force the curve 
+  // to wrap around the corner smoothly before going up to the tip.
   ...bezier([
-    p(shoulderRadius, shoulderY),
-    p(0.042, 0.046),
-    p(0.031, 0.049),
-    p(0.029, 0.050),
-  ], 16).slice(1),
-
-  // 3. Straight side — extends much higher now
-  p(0.012, 0.070),
-  p(0.003,  0.081),
-
-  // 4. Tip fillet — starts very close to the apex
-  ...bezier([
-    p(0.006,  0.078),
-    p(0.003,  0.081),
-    p(0.001,  0.084),
-    p(0, tipY),
-  ], 16).slice(1),
+    p(shoulderRadius, shoulderY), // Start exactly where the last curve ended
+    p(0.04, shoulderY),           // THE FIX: Pull left to round the bottom corner
+    p(0.01, 0.10),                // Pull up to create the straight side
+    p(0, 0.12),                   // Rounded tip
+  ], 64).slice(1),
 ];
 
 const shape = [
@@ -367,7 +355,7 @@ const gizmoMesh = CreateLathe("gizmo mesh", {
     gizmo.setCustomMesh(gizmoMesh);
 
     console.log(`Shape length: ${shape.length}`)
-    console.log(`Shape: ${shape}`)
+    console.log(`Shape: ${JSON.stringify(shape, null, 2)}`)
     console.log(`Gizmo verts: ${gizmoMesh.getTotalVertices()}`)
 
     const GRID = 3.5;
