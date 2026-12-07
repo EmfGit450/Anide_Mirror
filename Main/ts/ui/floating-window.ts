@@ -151,7 +151,7 @@ export class LayerCreationWindowsUI {
 
   newWindow() {
     if (this.windowCount == this.maxWindows) {
-      console.error("Maximum window count reached");
+      console.error("Maximum window count reached for LayerCreationWindowsUI");
       return;
     }
 
@@ -194,6 +194,11 @@ export class LayerCreationWindowsUI {
       startPos: { x: 0, y: 0 }
     });
 
+    floatingWindow.data = {
+      activation: "Linear",
+      shape: { f: 1, v: 1, h: 1 }
+    };
+
     const activationDropdown = new ActivationDropdownUI({
       rootSelector: undefined,
       rootElement: activationConfig,
@@ -209,6 +214,10 @@ export class LayerCreationWindowsUI {
       initialValueIndex: 0
     });
 
+    activationDropdown.setCallback(() => {
+      floatingWindow.data.activation = activationDropdown.getValue();
+    });
+
     const numberInputConfig = {
       rootSelector: undefined,
       rootElement: shapeNumberInputs,
@@ -222,5 +231,38 @@ export class LayerCreationWindowsUI {
     const vertical = new NumberInputUI(numberInputConfig);
     const horizontal = new NumberInputUI(numberInputConfig);
 
+    forward.setCallback((next: number) => {
+      const v = vertical.getValue();
+      const h = horizontal.getValue();
+
+      if (next * v * h > 1000) return false;
+      else {
+        floatingWindow.data.shape.f = next;
+        return true;
+      }
+    });
+    vertical.setCallback((next: number) => {
+      const f = forward.getValue();
+      const h = horizontal.getValue();
+
+      if (f * next * h > 1000) return false;
+      else {
+        floatingWindow.data.shape.v= next;
+        return true;
+      }
+    });
+    horizontal.setCallback((next: number) => {
+      const f = forward.getValue();
+      const v = vertical.getValue();
+
+      if (f * v * next > 1000) return false;
+      else {
+        floatingWindow.data.shape.h = next;
+        return true;
+      }
+    });
+
+    this.windowCount++;
+    this.windows.push(floatingWindow);
   }
 }
