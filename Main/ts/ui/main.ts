@@ -5,6 +5,7 @@ import { UtilityLayerRenderer } from "@babylonjs/core/Rendering/utilityLayerRend
 import "@babylonjs/core/Culling/ray";
 
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
+import { CreateLathe } from "@babylonjs/core/Meshes/Builders/latheBuilder";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
 
@@ -18,6 +19,15 @@ import { FloatingWindowUI, LayerCreationWindowsUI } from "./floating-window";
 
 import { Network } from "../structure";
 import { Layer } from "@babylonjs/core";
+
+
+//FOR THE GIZMO MESH
+import { Curve3 } from "@babylonjs/core/Maths/math.path";
+
+type Cubic = [Vector3, Vector3, Vector3, Vector3];
+
+const p = (radius: number, y: number) => new Vector3(radius, y, 0);
+
 
 interface SettingsConfig {
   rootSelector: string;
@@ -256,6 +266,90 @@ export class UI {
     //Layer Preview Start
     const utilLayer = new UtilityLayerRenderer(this.builderUI.connectedNet.scene);
     const gizmo = new AxisDragGizmo(new Vector3(1, 0, 0), new Color3(0.4, 0.4, 1), utilLayer);
+
+   function bezier(control: Vector3[], steps = 32): Vector3[] {
+  const result: Vector3[] = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const work = control.map(v => v.clone());
+
+    for (let level = work.length - 1; level > 0; level--) {
+      for (let j = 0; j < level; j++) {
+        work[j] = Vector3.Lerp(work[j]!, work[j + 1]!, t);
+      }
+    }
+
+    result.push(work[0]!);
+  }
+
+  return result;
+}
+
+function outwardFlare(
+  r0: number,
+  y0: number,
+  r1: number,
+  y1: number,
+  steps = 16,
+): Vector3[] {
+  const points: Vector3[] = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const s = t * t * t * (10 + t * (-15 + 6 * t)); // quintic smoothstep
+
+    points.push(p(
+      r0 + (r1 - r0) * s,
+      y0 + (y1 - y0) * t,
+    ));
+  }
+
+  return points;
+}
+
+const bottom = bezier([
+  p(0,     -0.12),
+  p(0.004, -0.12),
+  p(0.008, -0.12),
+  p(0.01,  -0.114),
+  p(0.01,  -0.107),
+  p(0.01,  -0.10),
+]);
+
+const shoulderRadius = 0.06;
+const shoulderY = 0.045;
+
+const head = [
+  // Short transition from the shaft to the broad shoulder
+  ...outwardFlare(0.01, 0.035, shoulderRadius, shoulderY),
+
+  // Head taper with a rounded nose
+  ...bezier([
+    p(shoulderRadius, shoulderY),
+    p(shoulderRadius, shoulderY + 0.006),
+    p(shoulderRadius, shoulderY + 0.012),
+    p(0.04, 0.080),
+    p(0.006, 0.12),
+    p(0,     0.12),
+  ], 64).slice(1),
+];
+
+const shape = [
+  ...bottom,
+  ...head, // the space between these sections forms the straight shaft
+];
+
+const gizmoMesh = CreateLathe("gizmo mesh", {
+  shape,
+  tessellation: 32,
+}, utilLayer.utilityLayerScene);
+
+    gizmo.setCustomMesh(gizmoMesh);
+
+    console.log(`Shape length: ${shape.length}`)
+    console.log(`Shape: ${shape}`)
+    console.log(`Gizmo verts: ${gizmoMesh.getTotalVertices()}`)
 
     const GRID = 3.5;
 
