@@ -26,8 +26,6 @@ import { Curve3 } from "@babylonjs/core/Maths/math.path";
 
 type Cubic = [Vector3, Vector3, Vector3, Vector3];
 
-const p = (radius: number, y: number) => new Vector3(radius, y, 0);
-
 
 interface SettingsConfig {
   rootSelector: string;
@@ -267,6 +265,8 @@ export class UI {
     const utilLayer = new UtilityLayerRenderer(this.builderUI.connectedNet.scene);
     const gizmo = new AxisDragGizmo(new Vector3(1, 0, 0), new Color3(0.4, 0.4, 1), utilLayer);
 
+    const p = (radius: number, y: number) => new Vector3(radius, y, 0);
+
    function bezier(control: Vector3[], steps = 32): Vector3[] {
   const result: Vector3[] = [];
 
@@ -317,27 +317,46 @@ const bottom = bezier([
   p(0.01,  -0.10),
 ]);
 
-const shoulderRadius = 0.06;
-const shoulderY = 0.045;
+const s = 0.7;
+const shaftR = 0.01;
+
+const shoulderRadius = 0.06 * s;
+const shoulderY      = 0.05 * s;
+const tipY           = 0.12 * s;
 
 const head = [
-  // Short transition from the shaft to the broad shoulder
-  ...outwardFlare(0.01, 0.035, shoulderRadius, shoulderY),
+  // 1. Flare (unchanged)
+  ...bezier([
+    p(shaftR, 0.01),
+    p(shaftR, 0.03),
+    p(0.042,  0.022),
+    p(shoulderRadius, shoulderY),
+  ], 32).slice(1),
 
-  // Head taper with a rounded nose
+  // 2. Base corner fillet (unchanged)
   ...bezier([
     p(shoulderRadius, shoulderY),
-    p(shoulderRadius, shoulderY + 0.006),
-    p(shoulderRadius, shoulderY + 0.012),
-    p(0.04, 0.080),
-    p(0.006, 0.12),
-    p(0,     0.12),
-  ], 64).slice(1),
+    p(0.042, 0.046),
+    p(0.031, 0.049),
+    p(0.029, 0.050),
+  ], 16).slice(1),
+
+  // 3. Straight side — extends much higher now
+  p(0.012, 0.070),
+  p(0.003,  0.081),
+
+  // 4. Tip fillet — starts very close to the apex
+  ...bezier([
+    p(0.006,  0.078),
+    p(0.003,  0.081),
+    p(0.001,  0.084),
+    p(0, tipY),
+  ], 16).slice(1),
 ];
 
 const shape = [
   ...bottom,
-  ...head, // the space between these sections forms the straight shaft
+  ...head,
 ];
 
 const gizmoMesh = CreateLathe("gizmo mesh", {
