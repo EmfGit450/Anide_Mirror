@@ -106,7 +106,7 @@ async function Main() {
   //@ts-ignore
   window.net = () => net;
   //@ts-ignore
-  window.ui = () => ui;
+  window.ws = () => ui.builderUI.layerCreationWindowsManager;
 
   const totalVertices = scene.meshes.reduce(
     (total, mesh) => total + mesh.getTotalVertices(),
