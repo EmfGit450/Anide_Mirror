@@ -21,12 +21,6 @@ import { Network } from "../structure";
 import { Layer } from "@babylonjs/core";
 
 
-//FOR THE GIZMO MESH
-import { Curve3 } from "@babylonjs/core/Maths/math.path";
-
-type Cubic = [Vector3, Vector3, Vector3, Vector3];
-
-
 interface SettingsConfig {
   rootSelector: string;
   togglerSelector: string;
@@ -267,90 +261,81 @@ export class UI {
 
     const p = (radius: number, y: number) => new Vector3(radius, y, 0);
 
-   function bezier(control: Vector3[], steps = 32): Vector3[] {
-  const result: Vector3[] = [];
+    function sampleArc(
+      cx: number,
+      cy: number,
+      r: number,
+      startAngleDeg: number,
+      endAngleDeg: number,
+      count: number = 9
+    ): Vector3[] {
+      const points: Vector3[] = [];
+      for (let i = 0; i < count; i++) {
+        const t = i / (count - 1);
+        const angleDeg = startAngleDeg + (endAngleDeg - startAngleDeg) * t;
+        const angleRad = (angleDeg * Math.PI) / 180;
 
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const work = control.map(v => v.clone());
+        const x = cx + r * Math.cos(angleRad);
+        const y = cy + r * Math.sin(angleRad);
 
-    for (let level = work.length - 1; level > 0; level--) {
-      for (let j = 0; j < level; j++) {
-        work[j] = Vector3.Lerp(work[j]!, work[j + 1]!, t);
+        points.push(p(x, y));
       }
+      return points;
     }
 
-    result.push(work[0]!);
-  }
+    // ==========================================
+    // PART 1: Bottom Shaft & Shoulder Transition
+    // ==========================================
 
-  return result;
-}
+    // Bottom curve
+    const bottomCurve = sampleArc(0, 0.1, 0.1, 270, 0, 9);
 
-function outwardFlare(
-  r0: number,
-  y0: number,
-  r1: number,
-  y1: number,
-  steps = 16,
-): Vector3[] {
-  const points: Vector3[] = [];
+    // Straight line shaft
+    const shaftTop = p(0.1, 0.8);
 
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const s = t * t * t * (10 + t * (-15 + 6 * t)); // quintic smoothstep
+    // Top curve (shoulder)
+    const topCurve = sampleArc(0.2, 0.8, 0.1, 180, 90, 9);
 
-    points.push(p(
-      r0 + (r1 - r0) * s,
-      y0 + (y1 - y0) * t,
-    ));
-  }
+    // Initialize shape array (ends exactly at 0.2, 0.9)
+    const shape = [
+      ...bottomCurve,
+      shaftTop,
+      ...topCurve.slice(1)
+    ];
 
-  return points;
-}
+    // ==========================================
+    // PART 2: Arrowhead Geometry
+    // ==========================================
 
-const bottom = bezier([
-  p(0,     -0.12),
-  p(0.004, -0.12),
-  p(0.008, -0.12),
-  p(0.01,  -0.114),
-  p(0.01,  -0.107),
-  p(0.01,  -0.10),
-]);
+    // 1. Line 0.1 units in the x direction
+    const baseEnd = p(0.3, 0.9);
+    shape.push(baseEnd);
 
-const shoulderRadius = 0.06;
-const shoulderY = 0.045;
+    // 2. Circle at [0.2, 0.9], radius 0.1, 270° to 330°
+    const cornerSamples = sampleArc(0.2, 0.9, 0.1, 270, 330, 9);
+    shape.push(...cornerSamples);
 
-const head = [
-  // 1. THE GREEN LINE (Axle to Base)
-  // This curve smoothly flares out from the shaft and ends perfectly horizontal.
-  ...bezier([
-    p(0.01, 0.015),       
-    p(0.01, 0.03),        // Pulls straight up to keep the shaft vertical
-    p(0.03, shoulderY),   // Sweeps outward
-    p(shoulderRadius, shoulderY), // Ends flat at the shoulder
-  ], 32).slice(1),
+    // 3. Line to x = 0 at a 60-degree angle with the base line
+    const lastCornerPt = cornerSamples[cornerSamples.length - 1]!;
+    // The base line is horizontal (0°). The line goes left and up, so the
+    // interior angle is 60°. We use tan(60°) to calculate the height increase (dy).
+    const dy = lastCornerPt.x * Math.tan(60 * Math.PI / 180);
+    const tipY = lastCornerPt.y + dy;
+    const tipPoint = p(0, tipY);
+    shape.push(tipPoint);
 
-  // 2. THE ARROWHEAD (Corners and Sides)
-  // Notice the first control point: p(0.04, shoulderY).
-  // By pulling it straight horizontally to the left, we force the curve 
-  // to wrap around the corner smoothly before going up to the tip.
-  ...bezier([
-    p(shoulderRadius, shoulderY), // Start exactly where the last curve ended
-    p(0.04, shoulderY),           // THE FIX: Pull left to round the bottom corner
-    p(0.01, 0.10),                // Pull up to create the straight side
-    p(0, 0.12),                   // Rounded tip
-  ], 64).slice(1),
-];
-
-const shape = [
-  ...bottom,
-  ...head,
-];
+    // 4. Circle at [0, tipY - 0.1], radius 0.1, 90° to 30°
+    const tipSamples = sampleArc(0, tipY - 0.1, 0.1, 90, 30, 9);
+    // slice(1) because the 90° sample is mathematically identical to tipPoint
+    shape.push(...tipSamples.slice(1));
 
 const gizmoMesh = CreateLathe("gizmo mesh", {
   shape,
   tessellation: 32,
 }, utilLayer.utilityLayerScene);
+
+    gizmoMesh.scaling = new Vector3(0.5, 0.5, 0.5);
+    gizmoMesh.translate(new Vector3(0, 1, 0), -0.7);
 
     gizmo.setCustomMesh(gizmoMesh);
 
