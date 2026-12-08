@@ -261,81 +261,89 @@ export class UI {
 
     const p = (radius: number, y: number) => new Vector3(radius, y, 0);
 
-    function sampleArc(
-      cx: number,
-      cy: number,
-      r: number,
-      startAngleDeg: number,
-      endAngleDeg: number,
-      count: number = 9
-    ): Vector3[] {
-      const points: Vector3[] = [];
-      for (let i = 0; i < count; i++) {
-        const t = i / (count - 1);
-        const angleDeg = startAngleDeg + (endAngleDeg - startAngleDeg) * t;
-        const angleRad = (angleDeg * Math.PI) / 180;
+function sampleArc(
+  cx: number, 
+  cy: number, 
+  r: number,  
+  startAngleDeg: number,
+  endAngleDeg: number,
+  count: number = 9
+): Vector3[] {
+  const points: Vector3[] = [];
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1);
+    const angleDeg = startAngleDeg + (endAngleDeg - startAngleDeg) * t;
+    const angleRad = (angleDeg * Math.PI) / 180;
+    
+    const x = cx + r * Math.cos(angleRad);
+    const y = cy + r * Math.sin(angleRad);
+    
+    points.push(p(x, y));
+  }
+  return points;
+}
 
-        const x = cx + r * Math.cos(angleRad);
-        const y = cy + r * Math.sin(angleRad);
+// 1. Bottom curve: radius is 0.2 to match the wider shaft.
+// Sweeps from (0, 0) to (0.2, 0.2).
+const bottomCurve = sampleArc(0, 0.2, 0.2, 270, 0, 15);
 
-        points.push(p(x, y));
-      }
-      return points;
-    }
+// 2. Straight line shaft: extended by 0.4 units (y = 1.2 + 0.4)
+const shaftTop = p(0.2, 1.6);
 
-    // ==========================================
-    // PART 1: Bottom Shaft & Shoulder Transition
-    // ==========================================
+// 3. The Fillet: Shifted up to match the new shaft length.
+// Center at (0.3, 1.6) with radius 0.1. Starts at (0.2, 1.6), ends at (0.3, 1.7).
+const fillet = sampleArc(0.3, 1.6, 0.1, 180, 90, 15);
 
-    // Bottom curve
-    const bottomCurve = sampleArc(0, 0.1, 0.1, 270, 0, 9);
+// ==========================================
+// PART 2: Arrowhead Base & Right Corner
+// ==========================================
 
-    // Straight line shaft
-    const shaftTop = p(0.1, 0.8);
+// 4. Flat base line: Shifted up by 0.4.
+const baseEnd = p(0.5, 1.7);
 
-    // Top curve (shoulder)
-    const topCurve = sampleArc(0.2, 0.8, 0.1, 180, 90, 9);
+// 5. Right Corner Rounding: Shifted up by 0.4.
+// Center at (0.5, 1.75) so the 270° point perfectly hits (0.5, 1.7).
+const rightCorner = sampleArc(0.5, 1.75, 0.05, 270, 390, 15);
 
-    // Initialize shape array (ends exactly at 0.2, 0.9)
-    const shape = [
-      ...bottomCurve,
-      shaftTop,
-      ...topCurve.slice(1)
-    ];
+// ==========================================
+// PART 3: Arrowhead Tip (Straight sides + Rounded nose)
+// ==========================================
 
-    // ==========================================
-    // PART 2: Arrowhead Geometry
-    // ==========================================
+// 6. Straight line at 60 degrees
+const lastCornerPt = rightCorner[rightCorner.length - 1];
+const angleRad = 60 * Math.PI / 180;
+const slope = -Math.tan(angleRad);
 
-    // 1. Line 0.1 units in the x direction
-    const baseEnd = p(0.3, 0.9);
-    shape.push(baseEnd);
+// Calculate the exact tangent point for the rounded tip 
+const tipCenterY = lastCornerPt.y + slope * (0.1 * Math.cos(30 * Math.PI / 180) - lastCornerPt.x) - 0.1 * Math.sin(30 * Math.PI / 180);
+const tangentPoint = p(0.1 * Math.cos(30 * Math.PI / 180), tipCenterY + 0.1 * Math.sin(30 * Math.PI / 180));
 
-    // 2. Circle at [0.2, 0.9], radius 0.1, 270° to 330°
-    const cornerSamples = sampleArc(0.2, 0.9, 0.1, 270, 330, 9);
-    shape.push(...cornerSamples);
+// 7. Tip Arc
+// Center at (0, tipCenterY), radius 0.1.
+const tipArc = sampleArc(0, tipCenterY, 0.1, 30, 90, 15);
 
-    // 3. Line to x = 0 at a 60-degree angle with the base line
-    const lastCornerPt = cornerSamples[cornerSamples.length - 1]!;
-    // The base line is horizontal (0°). The line goes left and up, so the
-    // interior angle is 60°. We use tan(60°) to calculate the height increase (dy).
-    const dy = lastCornerPt.x * Math.tan(60 * Math.PI / 180);
-    const tipY = lastCornerPt.y + dy;
-    const tipPoint = p(0, tipY);
-    shape.push(tipPoint);
+// ==========================================
+// FINAL SHAPE ASSEMBLY & SCALING
+// ==========================================
+const unscaledShape = [
+  ...bottomCurve,
+  shaftTop,
+  ...fillet.slice(1),      
+  baseEnd,
+  ...rightCorner.slice(1), 
+  tangentPoint,
+  ...tipArc.slice(1)       
+];
 
-    // 4. Circle at [0, tipY - 0.1], radius 0.1, 90° to 30°
-    const tipSamples = sampleArc(0, tipY - 0.1, 0.1, 90, 30, 9);
-    // slice(1) because the 90° sample is mathematically identical to tipPoint
-    shape.push(...tipSamples.slice(1));
+// Scale all points by 0.05
+const shape = unscaledShape.map(pt => p(pt.x * 0.04, pt.y * 0.04));
 
 const gizmoMesh = CreateLathe("gizmo mesh", {
   shape,
   tessellation: 32,
 }, utilLayer.utilityLayerScene);
 
-    gizmoMesh.scaling = new Vector3(0.5, 0.5, 0.5);
-    gizmoMesh.translate(new Vector3(0, 1, 0), -0.7);
+    gizmoMesh.rotation.z = -90 * Math.PI / 180;
 
     gizmo.setCustomMesh(gizmoMesh);
 
