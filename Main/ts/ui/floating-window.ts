@@ -50,22 +50,22 @@ export class FloatingWindowUI {
 
     this.children = config.children;
 
-    const window = document.createElement("div");
+    const floatingWindow = document.createElement("div");
 
-    window.classList.add("floating-window");
+    floatingWindow.classList.add("floating-window");
     if (config.attrs) {
-      if (config.attrs.id) window.setAttribute("id", config.attrs.id);
-      if (config.attrs.classlist) config.attrs.classlist.forEach(classStr => { window.classList.add(classStr); });
+      if (config.attrs.id) floatingWindow.setAttribute("id", config.attrs.id);
+      if (config.attrs.classlist) config.attrs.classlist.forEach(classStr => { floatingWindow.classList.add(classStr); });
     }
 
     //Modifies styles set by css/ui-components.css
-    Object.assign(window.style, config.stylesObject);
+    Object.assign(floatingWindow.style, config.stylesObject);
 
-    window.style.position = "fixed";
+    floatingWindow.style.position = "fixed";
 
-    this.state.zIndex = parseInt(window.style.zIndex);
+    this.state.zIndex = parseInt(floatingWindow.style.zIndex);
 
-    window.style.transform = `translate(${this.state.transX}px, ${this.state.transY}px)`;
+    floatingWindow.style.transform = `translate(${this.state.transX}px, ${this.state.transY}px)`;
 
 
     const dragger = document.createElement("button");
@@ -102,7 +102,7 @@ export class FloatingWindowUI {
       this.state.transX += newCX - this.state.clientX;
       this.state.transY += newCY - this.state.clientY;
 
-      window.style.transform = `translate(${this.state.transX}px, ${this.state.transY}px)`;
+      floatingWindow.style.transform = `translate(${this.state.transX}px, ${this.state.transY}px)`;
 
       this.state.clientX = newCX;
       this.state.clientY = newCY;
@@ -118,9 +118,9 @@ export class FloatingWindowUI {
     document.addEventListener("pointerup", onup);
     document.addEventListener("pointercancel", onup);
 
-    window.append(dragger, ...config.children);
+    floatingWindow.append(dragger, ...config.children);
 
-    document.querySelector(config.rootSelector)!.append(window);
+    document.querySelector(config.rootSelector)!.append(floatingWindow);
   }
 }
 
@@ -140,6 +140,8 @@ export class LayerCreationWindowsUI {
   maxWindows: number;
   baseZindex: number;
 
+  spawnStartPos: { x: number, y: number };
+
   constructor(config: LayerCreationWindowsUIConfig) {
     this.windows = [];
 
@@ -147,7 +149,25 @@ export class LayerCreationWindowsUI {
 
     this.maxWindows = config.maxWindows;
     this.baseZindex = config.baseZindex;
+
+    this.spawnStartPos = config.spawnStartPos;
   }
+
+  /*
+    Full pipeline is
+    1. HTML Creation(ActivationConfig, ShapeConfig, LayerIndicator)
+    2. Create the floating window ui
+    3. Create Activation Dropdown UI
+    4. Create the number input uis for the shape
+    5. Create the layer preview mesh(BABYLON.CreateBox)
+    6. Create the gizmo mesh
+    7. Create the gizmo and attach it to the layer preview mesh
+    8. setup -> on dragging the gizmo of the current mesh,
+         - randomColor = generateRandomColor();
+         - change the color of indicator to randomColor
+         - change layerPreview.material.diffuseColor to randomColor
+             -> on deselect, make everything gray
+  */
 
   newWindow() {
     if (this.windowCount == this.maxWindows) {
@@ -155,6 +175,7 @@ export class LayerCreationWindowsUI {
       return;
     }
 
+    //UI Start
     const activationConfig = document.createElement("div");
     activationConfig.classList.add("activation-config");
     activationConfig.style.userSelect = "none";
@@ -178,22 +199,42 @@ export class LayerCreationWindowsUI {
 
     shapeConfig.append(shapeLabel, shapeNumberInputs);
 
+    const layerPreviewIndicator = document.createElement("div");
+    Object.assign(layerPreviewIndicator.style, {
+      flexShrink: "0",
+      width: "1.3rem",
+      height: "1.3rem",
+      borderRadius: "1rem",
+
+      background: "#313131",
+      boxShadow: "0 0 1rem #212121"
+    });
+
     const floatingWindow = new FloatingWindowUI({
       rootSelector: "body",
 
-      children: [activationConfig, shapeConfig],
+      children: [
+        activationConfig, shapeConfig, layerPreviewIndicator
+      ],
       attrs: undefined,
 
       stylesObject: {
         display: "flex",
         flexDirection: "column",
         gap: "1.5rem",
+
+        height: "19rem",
+
         zIndex: this.baseZindex + 1
       },
 
-      startPos: { x: 0, y: 0 }
+      startPos: {
+        x: this.spawnStartPos.x,
+        y: this.spawnStartPos.y,
+      }
     });
 
+    //
     floatingWindow.data = {
       activation: "Linear",
       shape: { f: 1, v: 1, h: 1 }

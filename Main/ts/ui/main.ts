@@ -132,7 +132,11 @@ export class UI {
 
   state: UIState;
 
+
   forwardDirTweening: boolean = false;
+
+  gizmoLatheProfile: Vector3[];
+
 
   constructor(settingsConfig: SettingsConfig,
               builderConfig: BuilderConfig) {
@@ -336,10 +340,10 @@ const unscaledShape = [
 ];
 
 // Scale all points by 0.05
-const shape = unscaledShape.map(pt => p(pt.x * 0.04, pt.y * 0.04));
+this.gizmoLatheProfile = unscaledShape.map(pt => p(pt.x * 0.04, pt.y * 0.04));
 
 const gizmoMesh = CreateLathe("gizmo mesh", {
-  shape,
+  shape: this.gizmoLatheProfile,
   tessellation: 32,
 }, utilLayer.utilityLayerScene);
 
@@ -347,8 +351,8 @@ const gizmoMesh = CreateLathe("gizmo mesh", {
 
     gizmo.setCustomMesh(gizmoMesh);
 
-    console.log(`Shape length: ${shape.length}`)
-    console.log(`Shape: ${JSON.stringify(shape, null, 2)}`)
+    console.log(`Shape length: ${this.gizmoLatheProfile.length}`)
+    console.log(`Shape: ${JSON.stringify(this.gizmoLatheProfile, null, 2)}`)
     console.log(`Gizmo verts: ${gizmoMesh.getTotalVertices()}`)
 
     const GRID = 3.5;
