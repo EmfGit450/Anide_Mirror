@@ -167,6 +167,10 @@ export class LayerCreationWindowsUI {
          - change the color of indicator to randomColor
          - change layerPreview.material.diffuseColor to randomColor
              -> on deselect, make everything gray
+
+      The random color helps in indentification.
+
+    Changes may be made
   */
 
   newWindow() {
