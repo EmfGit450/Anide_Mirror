@@ -5,12 +5,11 @@
     "gsap": "^3.15.1"
   },
   "devDependencies": {
-    "esbuild": "^0.28.1",
     "prettier": "^3.9.9"
   },
   "scripts": {
-    "build": "node build.mjs",
-    "watch": "node build.mjs --watch",
+    "build": "bun build ts/editor.ts --outdir=dist --target=browser --format=esm --sourcemap=external --minify",
+    "watch": "bun build ts/editor.ts --outdir=dist --target=browser --format=esm --sourcemap=external --minify --watch",
     "serve": "python3 -m http.server 8192",
     "check": "tsc --noEmit",
     "format": "prettier --write ."
