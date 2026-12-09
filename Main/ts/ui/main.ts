@@ -1,14 +1,5 @@
 import { gsap } from "gsap";
 
-import { AxisDragGizmo } from "@babylonjs/core/Gizmos/axisDragGizmo";
-import { UtilityLayerRenderer } from "@babylonjs/core/Rendering/utilityLayerRenderer";
-import "@babylonjs/core/Culling/ray";
-
-import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
-import { CreateLathe } from "@babylonjs/core/Meshes/Builders/latheBuilder";
-import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
-import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
-
 import "@babylonjs/core/Rendering/edgesRenderer";
 
 import { Vector3, Quaternion } from "@babylonjs/core/Maths/math.vector";
@@ -16,7 +7,6 @@ import { Vector3, Quaternion } from "@babylonjs/core/Maths/math.vector";
 import { FloatingWindowUI, LayerCreationWindowsUI } from "./floating-window";
 
 import { Network } from "../structure";
-import { Layer } from "@babylonjs/core";
 
 
 interface SettingsConfig {
