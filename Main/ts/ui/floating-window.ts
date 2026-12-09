@@ -3,6 +3,7 @@ import { gsap } from "gsap";
 
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateLathe } from "@babylonjs/core/Meshes/Builders/latheBuilder";
+import "@babylonjs/core/Rendering/edgesRenderer";
 
 import { AxisDragGizmo } from "@babylonjs/core/Gizmos/axisDragGizmo";
 import { UtilityLayerRenderer } from "@babylonjs/core/Rendering/utilityLayerRenderer";
@@ -320,16 +321,13 @@ export class LayerCreationWindowsUI {
       height: "1.3rem",
       borderRadius: "1rem",
 
-      background: "#313131",
-      boxShadow: "0 0 1rem #212121"
+      background: "#313131"
     });
 
     const floatingWindow = new FloatingWindowUI({
       rootSelector: "body",
 
-      children: [
-        activationConfig, shapeConfig, layerPreviewIndicator
-      ],
+      children: [activationConfig, shapeConfig, layerPreviewIndicator],
       attrs: undefined,
 
       stylesObject: {

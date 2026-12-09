@@ -1,8 +1,8 @@
 import { gsap } from "gsap";
 
-import "@babylonjs/core/Rendering/edgesRenderer";
 
 import { Vector3, Quaternion } from "@babylonjs/core/Maths/math.vector";
+
 
 import { FloatingWindowUI, LayerCreationWindowsUI } from "./floating-window";
 
