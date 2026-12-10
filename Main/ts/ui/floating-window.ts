@@ -21,15 +21,23 @@ import { NumberInputUI } from "./number-input";
 import { ActivationDropdownUI } from "./dropdown";
 
 
-function randomColor(): string {
-  let color: string;
+function color3FromHSL(h, s, l) {
+  // h: degrees (0–360); s and l: 0–1
+  h = ((h % 360) + 360) % 360 / 360;
 
-  do {
-    const value = Math.floor(Math.random() * 0x1000000); // 0–0xFFFFFF
-    color = `#${value.toString(16).padStart(6, "0")}`;
-  } while (color.toLowerCase() === "#313131");
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs((h * 6) % 2 - 1));
+  const m = l - c / 2;
 
-  return color;
+  let r, g, b;
+  if (h < 1 / 6)      [r, g, b] = [c, x, 0];
+  else if (h < 2 / 6) [r, g, b] = [x, c, 0];
+  else if (h < 3 / 6) [r, g, b] = [0, c, x];
+  else if (h < 4 / 6) [r, g, b] = [0, x, c];
+  else if (h < 5 / 6) [r, g, b] = [x, 0, c];
+  else                [r, g, b] = [c, 0, x];
+
+  return new Color3(r + m, g + m, b + m);
 }
 
 
@@ -314,6 +322,9 @@ export class LayerCreationWindowsUI {
 
     shapeConfig.append(shapeLabel, shapeNumberInputs);
 
+
+    let randHue = Math.random() * 360;
+
     const layerPreviewIndicator = document.createElement("div");
     Object.assign(layerPreviewIndicator.style, {
       flexShrink: "0",
@@ -321,7 +332,8 @@ export class LayerCreationWindowsUI {
       height: "1.3rem",
       borderRadius: "1rem",
 
-      background: "#313131"
+      background: `hsl(${randHue}, 100%, 60%)`,
+      boxShadow: "0 0 1rem #111"
     });
 
     const floatingWindow = new FloatingWindowUI({
@@ -395,6 +407,14 @@ export class LayerCreationWindowsUI {
       if (next * v * h > 1000) return false;
       else {
         floatingWindow.data.shape.f = next;
+
+        gsap.to(preview.scaling, {
+          x: next,
+          ease: "circ.inOut",
+          duration: 0.1,
+          overwrite: "auto"
+        });
+
         return true;
       }
     });
@@ -405,6 +425,14 @@ export class LayerCreationWindowsUI {
       if (f * next * h > 1000) return false;
       else {
         floatingWindow.data.shape.v= next;
+
+        gsap.to(preview.scaling, {
+          y: next,
+          ease: "circ.inOut",
+          duration: 0.1,
+          overwrite: "auto"
+        });
+
         return true;
       }
     });
@@ -415,6 +443,14 @@ export class LayerCreationWindowsUI {
       if (f * v * next > 1000) return false;
       else {
         floatingWindow.data.shape.h = next;
+
+        gsap.to(preview.scaling, {
+          z: next,
+          ease: "circ.inOut",
+          duration: 0.1,
+          overwrite: "auto"
+        });
+
         return true;
       }
     });
@@ -438,7 +474,8 @@ export class LayerCreationWindowsUI {
     }, this.connectedNet.scene);
 
     const previewMat = new StandardMaterial("layerPreviewMat", this.connectedNet.scene);
-    previewMat.diffuseColor = new Color3(0x31 / 255, 0x31 / 255, 0x31 / 255);
+    previewMat.diffuseColor = color3FromHSL(randHue, 1, 0.6);
+    previewMat.specularColor = Color3.Black();
     previewMat.alpha = 0.6;
 
     preview.material = previewMat;
@@ -460,18 +497,8 @@ export class LayerCreationWindowsUI {
       activeSnapTween?.kill();
       activeSnapTween = null;
 
-      const indicatorColor = randomColor();
-      const indicColor3 = Color3.FromHexString(indicatorColor);
-
       gsap.to(layerPreviewIndicator, {
-        backgroundColor: indicatorColor,
-        ease: "circ.inOut",
-        duration: 0.3
-      });
-      gsap.to((preview.material as StandardMaterial).diffuseColor, {
-        r: indicColor3.r,
-        g: indicColor3.g,
-        b: indicColor3.b,
+        boxShadow: `0 0 1rem hsl(${randHue}, 100%, 60%)`,
         ease: "circ.inOut",
         duration: 0.3
       });
@@ -494,17 +521,8 @@ export class LayerCreationWindowsUI {
         onComplete: () => { activeSnapTween = null; }
       });
 
-      const indicColor3 = Color3.FromHexString("#313131");
-
       gsap.to(layerPreviewIndicator, {
-        backgroundColor: "#313131",
-        ease: "circ.inOut",
-        duration: 0.3
-      });
-      gsap.to((preview.material as StandardMaterial).diffuseColor, {
-        r: indicColor3.r,
-        g: indicColor3.g,
-        b: indicColor3.b,
+        boxShadow: "0 0 1rem #111",
         ease: "circ.inOut",
         duration: 0.3
       });
