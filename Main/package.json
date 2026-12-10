@@ -1,11 +1,11 @@
 {
   "sideEffects": false,
   "dependencies": {
-    "@babylonjs/core": "^9.38.1",
+    "@babylonjs/core": "^9.39.0",
     "gsap": "^3.15.1"
   },
   "devDependencies": {
-    "prettier": "^3.9.9"
+    "prettier": "^3.10.2"
   },
   "scripts": {
     "build": "bun build ts/editor.ts --outdir=dist --target=browser --format=esm --sourcemap=external --minify",
