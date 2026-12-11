@@ -268,9 +268,9 @@ export class Network {
 
         base_fts.push(
           new Float32Array([
-            lAneurons[currStart + 12]!, lAneurons[currStart + 13]!, lAneurons[currStart + 14]!, //input1
-            lBneurons[currEndOff + 12]!, lBneurons[currEndOff + 13]!, lBneurons[currEndOff + 14]!, //output
-            lAneurons[currStart + 28]!, lAneurons[currStart + 29]!, lAneurons[currStart + 30]!, //input2
+            input1[0]!, input1[1]!, input1[2]!,
+            output[0]!, output[1]!, output[2]!,
+            input2[0]!, input2[1]!, input2[2]!,
           ])
         );
       }
