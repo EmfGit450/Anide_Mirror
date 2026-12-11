@@ -131,12 +131,6 @@ span.dropdown-list-option.selected {
   color: #fff;
 }
 
-.floating-window .floating-window-no-collapse {
-  position: absolute;
-  right: 0.8rem;
-  bottom: 0.8rem;
-}
-
 .floating-window button {
   width: 1.8rem;
   height: 1.8rem;
