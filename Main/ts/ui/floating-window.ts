@@ -23,15 +23,6 @@ import { NumberInputUI } from "./number-input";
 import { ActivationDropdownUI } from "./dropdown";
 
 
-function recursiveGSAPToCollection(root: HTMLElement, tweenObj: gsap.TweenVars) {
-  for (let i = 0; i < root.children.length; i++) {
-    recursiveGSAPToCollection(root.children[i] as HTMLElement, tweenObj);
-  }
-
-   gsap.to(root, tweenObj);
-}
-
-
 function color3FromHSL(h: number, s: number, l: number) {
   // h: degrees (0–360); s and l: 0–1
   h = ((h % 360) + 360) % 360 / 360;
@@ -204,14 +195,16 @@ export class FloatingWindowUI {
     `;
     toggler.style.cursor = "pointer";
 
-    const collapsibleElements = config.children.filter(element => !element.classList.contains("floating-window-no-collapse"));
-    collapsibleElements.forEach(element => {
-      Object.assign(element.style, {
-        display: "inline-block",
-        minWidth: "0",
-        minHeight: "0"
-      });
-    });
+    // const collapsibleElements = config.children.filter(element => !element.classList.contains("floating-window-no-collapse"));
+    const collapsibleElements: HTMLElement[] = [];
+    const incollapsibleElements: HTMLElement[] = [];
+
+    for (const element of config.children) {
+      if (element.classList.contains("floating-window-no-collapse")) {
+        incollapsibleElements.push(element);
+      }
+      else collapsibleElements.push(element);
+    }
 
     const cWidth = config.collapsedWidth ?? 96;
     const cHeight = config.collapsedHeight ?? 54;
@@ -230,25 +223,19 @@ export class FloatingWindowUI {
         overwrite: "auto"
       });
 
-      floatingWindow.style.overflow =
-        this.state.collapsed ? "hidden" : "visible";
-
-      collapsibleElements.forEach(element => {
-        recursiveGSAPToCollection(element, {
-          height: this.state.collapsed ? 0 : "auto",
-          width: this.state.collapsed ? 0 : "auto",
-          opacity: this.state.collapsed ? 0 : 1,
-          duration: 0.3,
-          ease: "circ.inOut",
-          overwrite: "auto"
-        });
+      gsap.to(collapsibleElements, {
+        scale: this.state.collapsed ? 0 : 1,
+        opacity: this.state.collapsed ? 0 : 1,
+        duration: 0.3,
+        ease: "circ.inOut",
+        overwrite: "auto"
       });
     });
 
     topBar.append(toggler);
     //Expand/Collapse End
 
-    floatingWindow.append(topBar, ...config.children);
+    floatingWindow.append(topBar, collapsibleElements, );
 
     document.querySelector(config.rootSelector)!.append(floatingWindow);
   }
