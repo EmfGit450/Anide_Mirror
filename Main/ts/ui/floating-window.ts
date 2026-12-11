@@ -121,7 +121,7 @@ export class FloatingWindowUI {
 
 
     const topBar = document.createElement("div");
-    topBar.classList.add("floating-window-no-collapse");
+    topBar.classList.add("topBar", "floating-window-no-collapse");
     Object.assign(topBar.style, {
       display: "flex",
       justifyContent: "space-between"
@@ -206,6 +206,11 @@ export class FloatingWindowUI {
       else collapsibleElements.push(element);
     }
 
+    const collapsiblesWrapper = document.createElement("div");
+    collapsiblesWrapper.append(...collapsibleElements);
+    const incollapsiblesWrapper = document.createElement("div");
+    incollapsiblesWrapper.append(...incollapsibleElements);
+
     const cWidth = config.collapsedWidth ?? 96;
     const cHeight = config.collapsedHeight ?? 54;
 
@@ -235,7 +240,8 @@ export class FloatingWindowUI {
     topBar.append(toggler);
     //Expand/Collapse End
 
-    floatingWindow.append(topBar, collapsibleElements, );
+    floatingWindow.append(topBar);
+    floatingWindow.append(collapsiblesWrapper, incollapsiblesWrapper);
 
     document.querySelector(config.rootSelector)!.append(floatingWindow);
   }
@@ -394,6 +400,9 @@ export class LayerCreationWindowsUI {
     const activityIndicator = document.createElement("div");
     activityIndicator.classList.add("activity-indicator", "floating-window-no-collapse");
     Object.assign(activityIndicator.style, {
+      position: "absolute",
+      left: "1rem",
+      bottom: "1rem",
       flexShrink: "0",
       width: "1.3rem",
       height: "1.3rem",
@@ -407,7 +416,10 @@ export class LayerCreationWindowsUI {
       rootSelector: "body",
 
       children: [activationConfig, shapeConfig, activityIndicator],
-      attrs: undefined,
+      attrs: {
+        classlist: ["layer-creation-window"],
+        id: undefined
+      },
 
       stylesObject: {
         display: "flex",
