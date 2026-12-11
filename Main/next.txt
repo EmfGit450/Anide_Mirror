@@ -1,4 +1,2 @@
-connecting shape, layer indicator, and the size of the preview
-
-Any update to the window should activate the color indicator
-    and any drag to the preview should activate the color indicator
+destruction and resizing of windows
+including cleanup of gizmos, listeners, etc
