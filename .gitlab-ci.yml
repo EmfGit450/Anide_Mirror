@@ -1,14 +1,14 @@
 pages:
-  image: node:lts
+  image: oven/bun:1.4.5
   stage: deploy
   script:
-  - cd Main
-  - npm ci
-  - npm run build
-  - cd ..
-  - mkdir -p public
-  - cp -r Main public/
-  - cp index.* public/
+    - cd Main
+    - bun ci
+    - bun run build
+    - cd ..
+    - mkdir -p public
+    - cp -r Main public/
+    - cp index.* public/
   artifacts:
     paths:
       - public
