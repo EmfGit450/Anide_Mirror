@@ -5,11 +5,13 @@ import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateLathe } from "@babylonjs/core/Meshes/Builders/latheBuilder";
 import "@babylonjs/core/Rendering/edgesRenderer";
 
+import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+
 import { AxisDragGizmo } from "@babylonjs/core/Gizmos/axisDragGizmo";
 import { UtilityLayerRenderer } from "@babylonjs/core/Rendering/utilityLayerRenderer";
 import "@babylonjs/core/Culling/ray";
 
-import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+import { GlowLayer } from "@babylonjs/core/Layers/glowLayer";
 
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
@@ -21,7 +23,7 @@ import { NumberInputUI } from "./number-input";
 import { ActivationDropdownUI } from "./dropdown";
 
 
-function color3FromHSL(h, s, l) {
+function color3FromHSL(h: number, s: number, l: number) {
   // h: degrees (0–360); s and l: 0–1
   h = ((h % 360) + 360) % 360 / 360;
 
@@ -189,6 +191,7 @@ export class LayerCreationWindowsUI {
 
 
   utilLayer: UtilityLayerRenderer;
+  glowLayer: GlowLayer;
 
   gizmoLatheShape: Vector3[];
 
@@ -207,6 +210,7 @@ export class LayerCreationWindowsUI {
 
 
     this.utilLayer = new UtilityLayerRenderer(config.network.scene);
+    this.glowLayer = new GlowLayer("preview glow", config.network.scene);
 
     this.gizmoLatheShape = [
       new Vector3(-1.4695761589768239e-18, 0, 0),
@@ -272,26 +276,6 @@ export class LayerCreationWindowsUI {
     ];
   }
 
-  /*
-    Full pipeline is
-    1. HTML Creation(ActivationConfig, ShapeConfig, LayerIndicator)
-    2. Create the floating window ui
-    3. Create Activation Dropdown UI
-    4. Create the number input uis for the shape
-    5. Create the layer preview mesh(BABYLON.CreateBox)
-    6. Create the gizmo mesh
-    7. Create the gizmo and attach it to the layer preview mesh
-    8. setup -> on dragging the gizmo of the current mesh,
-         - randomColor = generateRandomColor();
-         - change the color of indicator to randomColor
-         - change layerPreview.material.diffuseColor to randomColor
-             -> on deselect, make everything gray
-
-      The random color helps in indentification.
-
-    Changes may be made
-  */
-
   newWindow() {
     if (this.windowCount == this.maxWindows) {
       console.error("Maximum window count reached for LayerCreationWindowsUI");
@@ -324,22 +308,25 @@ export class LayerCreationWindowsUI {
 
 
     let randHue = Math.random() * 360;
+    let randLightness = Math.random() * (0.8 - 0.5) + 0.5;
 
-    const layerPreviewIndicator = document.createElement("div");
-    Object.assign(layerPreviewIndicator.style, {
+
+    const activityIndicator = document.createElement("div");
+    activityIndicator.classList.add("activity-indicator");
+    Object.assign(activityIndicator.style, {
       flexShrink: "0",
       width: "1.3rem",
       height: "1.3rem",
       borderRadius: "1rem",
 
-      background: `hsl(${randHue}, 100%, 60%)`,
+      background: `hsl(${randHue}, 100%, ${randLightness * 100}%)`,
       boxShadow: "0 0 1rem #111"
     });
 
     const floatingWindow = new FloatingWindowUI({
       rootSelector: "body",
 
-      children: [activationConfig, shapeConfig, layerPreviewIndicator],
+      children: [activationConfig, shapeConfig, activityIndicator],
       attrs: undefined,
 
       stylesObject: {
@@ -386,6 +373,32 @@ export class LayerCreationWindowsUI {
     });
     //Activation End
 
+    const indicateActivity = () => {
+      gsap.to(activityIndicator, {
+        boxShadow: `0 0 1rem hsl(${randHue}, 100%, ${randLightness * 100}%)`,
+        ease: "circ.inOut",
+        duration: 0.3
+      });
+      gsap.to((preview.material as StandardMaterial).emissiveColor, {
+        r: 0.2, g: 0.2, b: 0.2,
+        ease: "circ.inOut",
+        duration: "0.3"
+      });
+    };
+
+    const indicateInactivity = () => {
+      gsap.to(activityIndicator.style, {
+        boxShadow: "0 0 1rem #111",
+        ease: "circ.inOut",
+        duration: 0.3
+      });
+      gsap.to((preview.material as StandardMaterial).emissiveColor, {
+        r: 0, g: 0, b: 0,
+        ease: "circ.inOut",
+        duration: "0.3"
+      });
+    }
+
     //Shape Start
     const numberInputConfig = {
       rootSelector: undefined,
@@ -400,7 +413,15 @@ export class LayerCreationWindowsUI {
     const vertical = new NumberInputUI(numberInputConfig);
     const horizontal = new NumberInputUI(numberInputConfig);
 
-    forward.setCallback((next: number) => {
+    forward.callbacks.holdStart = indicateActivity;
+    vertical.callbacks.holdStart = indicateActivity;
+    horizontal.callbacks.holdStart = indicateActivity;
+
+    forward.callbacks.holdEnd = indicateInactivity;
+    vertical.callbacks.holdEnd = indicateInactivity;
+    horizontal.callbacks.holdEnd = indicateInactivity;
+
+    forward.callbacks.beforeChange = ((next: number) => {
       const v = vertical.getValue();
       const h = horizontal.getValue();
 
@@ -418,7 +439,7 @@ export class LayerCreationWindowsUI {
         return true;
       }
     });
-    vertical.setCallback((next: number) => {
+    vertical.callbacks.beforeChange = ((next: number) => {
       const f = forward.getValue();
       const h = horizontal.getValue();
 
@@ -436,7 +457,7 @@ export class LayerCreationWindowsUI {
         return true;
       }
     });
-    horizontal.setCallback((next: number) => {
+    horizontal.callbacks.beforeChange = ((next: number) => {
       const f = forward.getValue();
       const v = vertical.getValue();
 
@@ -474,8 +495,9 @@ export class LayerCreationWindowsUI {
     }, this.connectedNet.scene);
 
     const previewMat = new StandardMaterial("layerPreviewMat", this.connectedNet.scene);
-    previewMat.diffuseColor = color3FromHSL(randHue, 1, 0.6);
+    previewMat.diffuseColor = color3FromHSL(randHue, 1, randLightness);
     previewMat.specularColor = Color3.Black();
+    previewMat.emissiveColor = Color3.Black();
     previewMat.alpha = 0.6;
 
     preview.material = previewMat;
@@ -497,11 +519,7 @@ export class LayerCreationWindowsUI {
       activeSnapTween?.kill();
       activeSnapTween = null;
 
-      gsap.to(layerPreviewIndicator, {
-        boxShadow: `0 0 1rem hsl(${randHue}, 100%, 60%)`,
-        ease: "circ.inOut",
-        duration: 0.3
-      });
+      indicateActivity();
     });
 
     gizmo.dragBehavior.onDragEndObservable.add(() => {
@@ -521,11 +539,7 @@ export class LayerCreationWindowsUI {
         onComplete: () => { activeSnapTween = null; }
       });
 
-      gsap.to(layerPreviewIndicator, {
-        boxShadow: "0 0 1rem #111",
-        ease: "circ.inOut",
-        duration: 0.3
-      });
+      indicateInactivity();
     });
     //Position End
 

@@ -1,5 +1,3 @@
-type CommitBool = boolean;
-
 interface NumberInputConfig {
   rootSelector: string | undefined;
   rootElement: HTMLElement | undefined;
@@ -16,13 +14,21 @@ export class NumberInputUI {
   private min: number;
   private max: number;
 
-  private callback: (next: number) => CommitBool | boolean;
+  //called on hold start
+  callbacks: {
+    holdStart: () => void;
+    beforeChange: (next: number) => boolean;
+    holdEnd: () => void;
+  }
+  //called on hold end
+
 
   private incrementIntervalId: number | undefined;
   private incrementStartedAt: number = 0;
 
   private decrementIntervalId: number | undefined;
   private decrementStartedAt: number = 0;
+
 
   constructor(config: NumberInputConfig) {
     //Init Start
@@ -31,8 +37,12 @@ export class NumberInputUI {
     this.min = config.min ?? -Infinity;
     this.max = config.max ?? Infinity;
 
-    //@ts-ignore
-    this.callback = (next: number): CommitBool => { return true; };
+    this.callbacks = {
+      holdStart: () => {},
+      //@ts-ignore
+      beforeChange: (next: number) => true,
+      holdEnd: () => {}
+    }
 
     console.assert(
       (config.rootSelector == null) != (config.rootElement == null),
@@ -77,6 +87,8 @@ export class NumberInputUI {
       if (this.incrementIntervalId !== undefined) clearTimeout(this.incrementIntervalId);
       this.incrementIntervalId = undefined;
 
+      this.callbacks.holdEnd();
+
       document.removeEventListener("pointerup", stopIncrementing);
       document.removeEventListener("pointerleave", stopIncrementing);
       document.removeEventListener("pointercancel", stopIncrementing);
@@ -86,7 +98,7 @@ export class NumberInputUI {
       if (this.value >= this.max) return false;
 
       const nextValue = this.value + 1;
-      if (this.callback(nextValue) === false) return false;
+      if (this.callbacks.beforeChange(nextValue) === false) return false;
 
       this.value = nextValue;
       valueEl!.textContent = String(this.value);
@@ -114,12 +126,14 @@ export class NumberInputUI {
 
       if (!incrementOnce()) return;
 
+      this.callbacks.holdStart();
+
       this.incrementStartedAt = performance.now();
       document.addEventListener("pointerup", stopIncrementing);
       document.addEventListener("pointerleave", stopIncrementing);
       document.addEventListener("pointercancel", stopIncrementing);
 
-      scheduleNextIncrement(500);
+      scheduleNextIncrement(300);
     });
     //Incrementer End
 
@@ -127,6 +141,8 @@ export class NumberInputUI {
     const stopDecrementing = () => {
       if (this.decrementIntervalId !== undefined) clearTimeout(this.decrementIntervalId);
       this.decrementIntervalId = undefined;
+
+      this.callbacks.holdEnd();
 
       document.removeEventListener("pointerup", stopDecrementing);
       document.removeEventListener("pointerleave", stopDecrementing);
@@ -137,7 +153,7 @@ export class NumberInputUI {
       if (this.value <= this.min) return false;
 
       const nextValue = this.value - 1;
-      if (this.callback(nextValue) === false) return false;
+      if (this.callbacks.beforeChange(nextValue) === false) return false;
 
       this.value = nextValue;
       valueEl!.textContent = String(this.value);
@@ -165,12 +181,14 @@ export class NumberInputUI {
 
       if (!decrementOnce()) return;
 
+      this.callbacks.holdStart();
+
       this.decrementStartedAt = performance.now();
       document.addEventListener("pointerup", stopDecrementing);
       document.addEventListener("pointerleave", stopDecrementing);
       document.addEventListener("pointercancel", stopDecrementing);
 
-      scheduleNextDecrement(500);
+      scheduleNextDecrement(300);
     });
     //Decrementer End
   }
@@ -180,8 +198,4 @@ export class NumberInputUI {
   }
 
   setValue: (num: number) => void;
-
-  setCallback(callback: (next: number) => CommitBool) {
-    this.callback = callback;
-  }
 }

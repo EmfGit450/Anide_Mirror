@@ -71,18 +71,6 @@ interface BuilderUI {
 }
 
 
-type LayerCreationMenu = FloatingWindowUI;
-
-interface LayerCreationMenuState {
-  activation: string;
-  shape: {
-    forward: number;
-    vertical: number;
-    horizontal: number;
-  };
-}
-
-
 interface UIState {
   settings: {
     panelToggled: boolean; //whether the settings menu is shown or not
@@ -122,8 +110,6 @@ export class UI {
 
 
   forwardDirTweening: boolean = false;
-
-  gizmoLatheProfile: Vector3[];
 
 
   constructor(settingsConfig: SettingsConfig,

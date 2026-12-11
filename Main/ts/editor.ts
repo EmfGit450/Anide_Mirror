@@ -8,16 +8,14 @@ import { Scene } from "@babylonjs/core/scene";
 import { Camera } from "./camera";
 
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
-import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
+import { Color4 } from "@babylonjs/core/Maths/math.color";
 
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 
 
-import { Network, ActivationType, ConnectionType, LayerData } from "./structure";
+import { Network } from "./structure";
 import { UI } from "./ui/main";
 import { DebuggerUI } from "./ui/debugger";
-
-import { FloatingWindowUI } from "./ui/floating-window";
 
 
 //Init Start
