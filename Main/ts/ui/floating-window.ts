@@ -23,6 +23,15 @@ import { NumberInputUI } from "./number-input";
 import { ActivationDropdownUI } from "./dropdown";
 
 
+function recursiveGSAPToCollection(root: HTMLElement, tweenObj: gsap.TweenVars) {
+  for (let i = 0; i < root.children.length; i++) {
+    recursiveGSAPToCollection(root.children[i] as HTMLElement, tweenObj);
+  }
+
+   gsap.to(root, tweenObj);
+}
+
+
 function color3FromHSL(h: number, s: number, l: number) {
   // h: degrees (0–360); s and l: 0–1
   h = ((h % 360) + 360) % 360 / 360;
@@ -53,11 +62,19 @@ interface FloatingWindowUIConfig {
   } | undefined;
   stylesObject: object | undefined;
 
+  //unit is px
+  collapsedWidth: number | undefined;
+  collapsedHeight: number | undefined;
+  expandedWidth: number | undefined;
+  expandedHeight: number | undefined;
+
   startPos: { x: number, y: number };
 }
 
 export class FloatingWindowUI {
   state: {
+    collapsed: boolean;
+
     zIndex: number;
 
     pointerId: number | undefined;
@@ -76,7 +93,10 @@ export class FloatingWindowUI {
   data: any;
 
   constructor(config: FloatingWindowUIConfig) {
+    //Init Start
     this.state = {
+      collapsed: false,
+
       zIndex: 3,
 
       pointerId: undefined,
@@ -102,21 +122,28 @@ export class FloatingWindowUI {
 
     //Modifies styles set by css/ui-components.css
     Object.assign(floatingWindow.style, config.stylesObject);
-
     floatingWindow.style.position = "fixed";
-
-    this.state.zIndex = parseInt(floatingWindow.style.zIndex);
-
     floatingWindow.style.transform = `translate(${this.state.transX}px, ${this.state.transY}px)`;
 
 
+    this.state.zIndex = parseInt(floatingWindow.style.zIndex);
+
+
+    const topBar = document.createElement("div");
+    topBar.classList.add("floating-window-no-collapse");
+    Object.assign(topBar.style, {
+      display: "flex",
+      justifyContent: "space-between"
+    });
+    //Init End
+
+    //Dragging Start
     const dragger = document.createElement("button");
     dragger.innerHTML = `
       <svg viewBox="0 0 24 24" stroke="#000" stroke-width="1.5" stroke-linecap="round">
         <path d="M 2 12 L 22 12 M 12 2 L 12 22 M 2 12 L 5 15 M 2 12 L 5 9 M 22 12 L 19 15 M 22 12 L 19 9 M 12 2 L 15 5 M 12 2 L 9 5 M 12 22 L 9 19 M 12 22 L 15 19"/>
       </svg>
     `;
-
     dragger.style.cursor = "move";
 
     document.addEventListener("pointerdown", (e) => {
@@ -160,7 +187,68 @@ export class FloatingWindowUI {
     document.addEventListener("pointerup", onup);
     document.addEventListener("pointercancel", onup);
 
-    floatingWindow.append(dragger, ...config.children);
+    topBar.append(dragger);
+    //Dragging End
+
+    //Expand/Collapse Start
+    const toggler = document.createElement("button");
+    toggler.innerHTML = `
+      <svg viewBox="0 0 32 32">
+        <g transform-origin="center" transform="scale(0.7)">
+          <path d="M18.09268 12.75058c.10934.68189.7718 1.20826 1.45618 1.20992 0 0 6.23915 0 6.23915 0 1.96865-.03352 1.97283-2.96501-.00007-2.99901.00007 0-2.61919 0-2.61919 0l7.89193-7.89241c.58574-.58574.58574-1.53514 0-2.12039-.58574-.58574-1.53465-.58574-2.12039 0l-7.89193 7.89193V6.22136c-.03198-1.96805-2.96586-1.97294-2.99901.00007 0-.00007 0 6.23957 0 6.23957C18.06271 12.55742 18.07039 12.65393 18.09268 12.75058z" />
+          <path d="M12.46136 4.72186c-.82785 0-1.49951.67116-1.49951 1.49951v2.61925L3.06993.94869C1.66016-.41771-.42469 1.6472.94959 3.06913.94954 3.06908 8.84146 10.9615 8.84146 10.9615H6.22221c-1.96795.03183-1.97294 2.96597.00007 2.99901-.00007 0 6.23909 0 6.23909 0 .32008-.0024.63198-.11599.88947-.30374.38254-.28355.58459-.72834.61001-1.19577.00003.00001.00003-6.23963.00003-6.23963C13.96087 5.39302 13.28921 4.72186 12.46136 4.72186z" />
+          <path d="M13.91761 19.25838c-.11004-.69488-.77012-1.18987-1.45625-1.21033.00001-.00002-6.23914-.00002-6.23914-.00002-1.96886.03368-1.97269 2.96497.00007 2.99901-.00007 0 2.61919 0 2.61919 0l-7.89193 7.89242c-.58574.58574-.58574 1.53514 0 2.12039.58574.58574 1.53465.58574 2.12039 0l7.89193-7.89193v2.61925c.03191 1.96815 2.96594 1.97282 2.99901-.00007 0 .00007 0-6.23957 0-6.23957C13.94758 19.45124 13.93976 19.35494 13.91761 19.25838z" />
+          <path d="M23.16877 21.04704h2.61925c1.96806-.03177 1.97281-2.96605-.00007-2.99901.00007 0-6.23909 0-6.23909 0-.39021.02996-.78011.15456-1.05177.45031-.29372.27176-.41828.65998-.44772 1.0492-.00002-.00001-.00002 6.23963-.00002 6.23963.03377 1.96893 2.96488 1.97271 2.99901-.00006 0 .00006 0-2.61919 0-2.61919l7.89193 7.89193c.58574.58574 1.53465.58574 2.12039 0 .58574-.58526.58574-1.53465 0-2.12039L23.16877 21.04704z" />
+        </g>
+      </svg>
+    `;
+    toggler.style.cursor = "pointer";
+
+    const collapsibleElements = config.children.filter(element => !element.classList.contains("floating-window-no-collapse"));
+    collapsibleElements.forEach(element => {
+      Object.assign(element.style, {
+        display: "inline-block",
+        minWidth: "0",
+        minHeight: "0"
+      });
+    });
+
+    const cWidth = config.collapsedWidth ?? 96;
+    const cHeight = config.collapsedHeight ?? 54;
+
+    const eWidth = config.expandedWidth ?? 208;
+    const eHeight = config.expandedHeight ?? 272;
+
+    toggler.addEventListener("click", () => {
+      this.state.collapsed = !this.state.collapsed;
+
+      gsap.to(floatingWindow, {
+        width: this.state.collapsed ? cWidth : eWidth,
+        height: this.state.collapsed ? cHeight : eHeight,
+        duration: 0.3,
+        ease: "circ.inOut",
+        overwrite: "auto"
+      });
+
+      floatingWindow.style.overflow =
+        this.state.collapsed ? "hidden" : "visible";
+
+      collapsibleElements.forEach(element => {
+        recursiveGSAPToCollection(element, {
+          height: this.state.collapsed ? 0 : "auto",
+          width: this.state.collapsed ? 0 : "auto",
+          opacity: this.state.collapsed ? 0 : 1,
+          duration: 0.3,
+          ease: "circ.inOut",
+          overwrite: "auto"
+        });
+      });
+    });
+
+    topBar.append(toggler);
+    //Expand/Collapse End
+
+    floatingWindow.append(topBar, ...config.children);
 
     document.querySelector(config.rootSelector)!.append(floatingWindow);
   }
@@ -303,6 +391,11 @@ export class LayerCreationWindowsUI {
 
     const shapeNumberInputs = document.createElement("div");
     shapeNumberInputs.classList.add("shape-number-inputs");
+    Object.assign(shapeNumberInputs.style, {
+      display: "flex",
+      gap: "0.5rem",
+      marginTop: "-0.4rem"
+    });
 
     shapeConfig.append(shapeLabel, shapeNumberInputs);
 
@@ -312,7 +405,7 @@ export class LayerCreationWindowsUI {
 
 
     const activityIndicator = document.createElement("div");
-    activityIndicator.classList.add("activity-indicator");
+    activityIndicator.classList.add("activity-indicator", "floating-window-no-collapse");
     Object.assign(activityIndicator.style, {
       flexShrink: "0",
       width: "1.3rem",
@@ -336,8 +429,11 @@ export class LayerCreationWindowsUI {
 
         height: "19rem",
 
-        zIndex: this.baseZindex + 1
+        zIndex: this.baseZindex + this.windows.length
       },
+
+      collapsedWidth: undefined, collapsedHeight: 96,
+      expandedWidth: undefined, expandedHeight: 304,
 
       startPos: {
         x: this.spawnStartPos.x,
