@@ -45,6 +45,8 @@ function color3FromHSL(h: number, s: number, l: number) {
 
 
 interface LayerCreationWindowsUIConfig {
+  wrapperRoot: HTMLElement | string;
+
   maxWindows: number;
   baseZindex: number;
 
@@ -54,6 +56,7 @@ interface LayerCreationWindowsUIConfig {
 }
 
 export class LayerCreationWindowsUI {
+  windowsWrapper: HTMLDivElement;
   windows: FloatingWindowUI[];
 
   windowCount: number;
@@ -74,6 +77,29 @@ export class LayerCreationWindowsUI {
   gizmoLatheShape: Vector3[];
 
   constructor(config: LayerCreationWindowsUIConfig) {
+    this.windowsWrapper = document.createElement("div");
+    this.windowsWrapper.classList.add("layer-creation-windows-wrapper");
+    Object.assign(this.windowsWrapper.style, {
+      position: "absolute",
+      top: "0",
+      left: "0",
+      width: "100%",
+      height: "100%",
+
+      pointerEvents: "none"
+    });
+
+    if (typeof config.wrapperRoot == "string") {
+      const root = document.querySelector(config.wrapperRoot);
+      if (!root) {
+        throw new Error(`LayerCreationWindowsUI: no element matches ${config.wrapperRoot}`);
+      }
+      root.append(this.windowsWrapper);
+    }
+    else {
+      config.wrapperRoot.append(this.windowsWrapper);
+    }
+
     this.windows = [];
 
     this.windowCount = 0;
@@ -214,7 +240,7 @@ export class LayerCreationWindowsUI {
     });
 
     const floatingWindow = new FloatingWindowUI({
-      rootSelector: "body",
+      root: this.windowsWrapper,
 
       children: [activationConfig, shapeConfig, activityIndicator],
       attrs: {
@@ -230,7 +256,9 @@ export class LayerCreationWindowsUI {
 
           height: "19rem",
 
-          zIndex: this.baseZindex + this.windows.length
+          zIndex: this.baseZindex + this.windows.length,
+
+          pointerEvents: "auto"
         },
         collapsiblesWrapper: {
           position: "relative",
@@ -261,8 +289,7 @@ export class LayerCreationWindowsUI {
 
     //Activation Start
     const activationDropdown = new ActivationDropdownUI({
-      rootSelector: undefined,
-      rootElement: activationConfig,
+      root: activationConfig,
 
       stylesObject: {
         transform: "translateY(0.3rem)"
@@ -308,8 +335,7 @@ export class LayerCreationWindowsUI {
 
     //Shape Start
     const numberInputConfig = {
-      rootSelector: undefined,
-      rootElement: shapeNumberInputs,
+      root: shapeNumberInputs,
 
       stylesObject: { color: "#fff" },
 
@@ -404,7 +430,7 @@ export class LayerCreationWindowsUI {
 
     const allPreviews = this.connectedNet.networkRoot.getChildMeshes().filter(mesh => mesh.name == "layerPreview");
     let maxX = -Infinity;
-    let maxXtent = 2.5;
+    let maxXtent = 1;
 
     for (let i = 0; i < allPreviews.length; i++) {
       const x = allPreviews[i]!.position.x; //x axis relative to the network's transform node

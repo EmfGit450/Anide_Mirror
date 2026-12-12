@@ -1,8 +1,7 @@
 import { gsap } from "gsap";
 
 interface DropdownUIConfig {
-  rootSelector: string | undefined;
-  rootElement: HTMLElement | undefined;
+  root: HTMLElement | string;
 
   stylesObject: object | undefined;
 
@@ -21,15 +20,10 @@ export class DropdownUI {
     this.value = config.options[config.initialValueIndex] as string;
     this.callback = () => { };
 
-    console.assert(
-      (config.rootSelector == null) != (config.rootElement == null),
-      "Either rootSelector or rootElement must be provided"
-    );
+    const dropdown = document.createElement("div");
+    dropdown.classList.add("dropdown");
 
-    const root = document.createElement("div");
-    root.classList.add("dropdown");
-
-    root.innerHTML = `
+    dropdown.innerHTML = `
       <div class="dropdown-value-and-toggler">
         <span class="dropdown-value">${config.options[config.initialValueIndex]}</span>
 
@@ -43,13 +37,13 @@ export class DropdownUI {
       <div class="dropdown-item-list"></div>
     `;
 
-    Object.assign(root.style, config.stylesObject);
+    Object.assign(dropdown.style, config.stylesObject);
 
-    const valueTogglerDiv = root.children[0] as HTMLDivElement;
+    const valueTogglerDiv = dropdown.children[0] as HTMLDivElement;
 
     const toggler = valueTogglerDiv.children[1] as HTMLButtonElement;
 
-    const list = root.children[1] as HTMLDivElement;
+    const list = dropdown.children[1] as HTMLDivElement;
 
     config.options.forEach(option => {
       const item = document.createElement("span");
@@ -105,8 +99,16 @@ export class DropdownUI {
       });
     }
 
-    if (config.rootSelector) document.querySelector(config.rootSelector!)!.append(root);
-    else config.rootElement!.append(root);
+    if (typeof config.root == "string") {
+      const root = document.querySelector(config.root);
+      if (!root) {
+        throw new Error(`LayerCreationWindowsUI: no element matches ${config.root}`);
+      }
+      root.append(dropdown);
+    }
+    else {
+      config.root.append(dropdown);
+    }
   }
 
   getValue() {
@@ -130,15 +132,10 @@ export class ActivationDropdownUI {
     this.value = config.options[config.initialValueIndex] as string;
     this.callback = () => { };
 
-    console.assert(
-      (config.rootSelector == null) != (config.rootElement == null),
-      "Either rootSelector or rootElement must be provided"
-    );
+    const dropdown = document.createElement("div");
+    dropdown.classList.add("dropdown");
 
-    const root = document.createElement("div");
-    root.classList.add("dropdown");
-
-    root.innerHTML = `
+    dropdown.innerHTML = `
       <div class="dropdown-value-and-toggler">
         <span class="dropdown-value">${config.options[config.initialValueIndex]}</span>
 
@@ -152,13 +149,13 @@ export class ActivationDropdownUI {
       <div class="dropdown-item-list"></div>
     `;
 
-    Object.assign(root.style, config.stylesObject);
+    Object.assign(dropdown.style, config.stylesObject);
 
-    const valueTogglerDiv = root.children[0] as HTMLDivElement;
+    const valueTogglerDiv = dropdown.children[0] as HTMLDivElement;
 
     const toggler = valueTogglerDiv.children[1] as HTMLButtonElement;
 
-    const list = root.children[1] as HTMLDivElement;
+    const list = dropdown.children[1] as HTMLDivElement;
 
     config.options.forEach(option => {
       const item = document.createElement("span");
@@ -201,7 +198,7 @@ export class ActivationDropdownUI {
     const cancelClickList = (e: Event) => {
       const target = e.target as HTMLElement;
 
-      const parentWindow = root.parentElement!.parentElement!;
+      const parentWindow = dropdown.parentElement!.parentElement!;
 
       if (
         list.contains(target) ||
@@ -248,8 +245,16 @@ export class ActivationDropdownUI {
       });
     }
 
-    if (config.rootSelector) document.querySelector(config.rootSelector!)!.append(root);
-    else config.rootElement!.append(root);
+    if (typeof config.root == "string") {
+      const root = document.querySelector(config.root);
+      if (!root) {
+        throw new Error(`LayerCreationWindowsUI: no element matches ${config.root}`);
+      }
+      root.append(dropdown);
+    }
+    else {
+      config.root.append(dropdown);
+    }
   }
 
   getValue() {

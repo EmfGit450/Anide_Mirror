@@ -151,6 +151,8 @@ export class UI {
       },
 
       layerCreationWindowsManager: new LayerCreationWindowsUI({
+        wrapperRoot: "body",
+
         maxWindows: 5,
         baseZindex: 3,
 
