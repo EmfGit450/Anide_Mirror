@@ -8,7 +8,10 @@ const server = serve({
   routes: {
     "/": page
   },
-  development: true
+  development: {
+    hmr: false,
+    console: true
+  }
 });
 
 console.log(`Live at ${server.url.href}`);

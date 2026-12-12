@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 
 
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateLathe } from "@babylonjs/core/Meshes/Builders/latheBuilder";
 import "@babylonjs/core/Rendering/edgesRenderer";
@@ -13,7 +14,7 @@ import "@babylonjs/core/Culling/ray";
 
 import { GlowLayer } from "@babylonjs/core/Layers/glowLayer";
 
-import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Quaternion, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
 
 import { Network } from "../structure";
@@ -68,6 +69,7 @@ export class LayerCreationWindowsUI {
 
   utilLayer: UtilityLayerRenderer;
   glowLayer: GlowLayer;
+  gizmosLayer: TransformNode;
 
   gizmoLatheShape: Vector3[];
 
@@ -87,6 +89,7 @@ export class LayerCreationWindowsUI {
 
     this.utilLayer = new UtilityLayerRenderer(config.network.scene);
     this.glowLayer = new GlowLayer("preview glow", config.network.scene);
+    this.gizmosLayer = new TransformNode("gizmos layer", this.utilLayer.utilityLayerScene);
 
     this.gizmoLatheShape = [
       new Vector3(-1.4695761589768239e-18, 0, 0),
@@ -279,7 +282,7 @@ export class LayerCreationWindowsUI {
 
     const indicateActivity = () => {
       gsap.to(activityIndicator, {
-        boxShadow: `0 0 1rem hsl(${randHue}, 100%, ${randLightness * 100}%)`,
+        boxShadow: `0 0 1rem hsl(${randHue}, 100%, 80%)`,
         ease: "circ.inOut",
         duration: 0.3
       });
@@ -383,15 +386,31 @@ export class LayerCreationWindowsUI {
 
     //Position Start
     const gizmo = new AxisDragGizmo(new Vector3(1, 0, 0), undefined, this.utilLayer);
+    gizmo.updateGizmoRotationToMatchAttachedMesh = true;
 
     const gizmoMesh = CreateLathe("gizmo mesh", {
       shape: this.gizmoLatheShape,
       tessellation: 24,
     }, this.utilLayer.utilityLayerScene);
 
-    gizmoMesh.rotation.z = -90 * Math.PI / 180;
+    gizmoMesh.rotationQuaternion = Quaternion.RotationAxis(
+      Vector3.Forward(),
+      -Math.PI / 2
+    );
+    gizmoMesh.bakeCurrentTransformIntoVertices();
 
     gizmo.setCustomMesh(gizmoMesh);
+
+
+    const allPreviews = this.connectedNet.networkRoot.getChildMeshes().filter(mesh => mesh.name == "layerPreview");
+    let maxX = -Infinity;
+
+    for (let i = 0; i < allPreviews.length; i++) {
+      const x = allPreviews[i]!.position.x; //x axis relative to the network's transform node
+      if (x > maxX) maxX = x;
+    }
+
+    if (maxX == -Infinity) maxX = -10.5;
 
 
     const preview = CreateBox("layerPreview", {
@@ -410,9 +429,11 @@ export class LayerCreationWindowsUI {
     preview.edgesWidth = 10;
     preview.edgesColor = new Color4(1, 1, 1, 1);
 
-    gizmo.attachedMesh = preview;
+    preview.parent = this.connectedNet.networkRoot;
 
-    preview.setParent(this.connectedNet.networkRoot);
+    preview.position.x = maxX + 10.5;
+
+    gizmo.attachedMesh = preview;
 
 
     const GRID = 3.5;
