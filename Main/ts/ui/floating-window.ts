@@ -46,6 +46,10 @@ export class FloatingWindowUI {
 
   data: any;
 
+  private floatingWindow: HTMLDivElement
+  private draggerListenersDestroy: () => void;
+  private togglerListenersDestroy: () => void;
+
   constructor(config: FloatingWindowUIConfig) {
     //Init Start
     this.state = {
@@ -66,24 +70,24 @@ export class FloatingWindowUI {
 
     this.children = config.children;
 
-    const floatingWindow = document.createElement("div");
+    this.floatingWindow = document.createElement("div");
 
-    floatingWindow.classList.add("floating-window");
+    this.floatingWindow.classList.add("floating-window");
     if (config.attrs) {
-      if (config.attrs.id) floatingWindow.setAttribute("id", config.attrs.id);
-      if (config.attrs.classlist) config.attrs.classlist.forEach(classStr => { floatingWindow.classList.add(classStr); });
+      if (config.attrs.id) this.floatingWindow.setAttribute("id", config.attrs.id);
+      if (config.attrs.classlist) config.attrs.classlist.forEach(classStr => { this.floatingWindow.classList.add(classStr); });
     }
 
     //Modifies styles set by css/ui-components.css
     if (config.styles) {
-      Object.assign(floatingWindow.style, config.styles.root);
+      Object.assign(this.floatingWindow.style, config.styles.root);
     }
 
-    floatingWindow.style.position = "fixed";
-    floatingWindow.style.transform = `translate(${this.state.transX}px, ${this.state.transY}px)`;
+    this.floatingWindow.style.position = "fixed";
+    this.floatingWindow.style.transform = `translate(${this.state.transX}px, ${this.state.transY}px)`;
 
 
-    this.state.zIndex = parseInt(floatingWindow.style.zIndex);
+    this.state.zIndex = parseInt(this.floatingWindow.style.zIndex);
 
 
     const topBar = document.createElement("div");
@@ -103,7 +107,7 @@ export class FloatingWindowUI {
     `;
     dragger.style.cursor = "move";
 
-    document.addEventListener("pointerdown", (e) => {
+    const ondown = (e: PointerEvent) => {
       if (!dragger.contains(e.target as Node)) return;
 
       this.state.pointerId = e.pointerId;
@@ -111,9 +115,11 @@ export class FloatingWindowUI {
 
       this.state.clientX = e.clientX;
       this.state.clientY = e.clientY;
-    }, { capture: true });
+    };
 
-    document.addEventListener("pointermove", (e) => {
+    document.addEventListener("pointerdown", ondown, { capture: true });
+
+    const onmove = (e: PointerEvent) => {
       if (e.pointerId != this.state.pointerId || !this.state.isDragging) return;
 
       if (!this.state.cursorMoveSet) {
@@ -128,11 +134,13 @@ export class FloatingWindowUI {
       this.state.transX += newCX - this.state.clientX;
       this.state.transY += newCY - this.state.clientY;
 
-      floatingWindow.style.transform = `translate(${this.state.transX}px, ${this.state.transY}px)`;
+      this.floatingWindow.style.transform = `translate(${this.state.transX}px, ${this.state.transY}px)`;
 
       this.state.clientX = newCX;
       this.state.clientY = newCY;
-    });
+    }
+
+    document.addEventListener("pointermove", onmove);
 
     const onup = () => {
       this.state.isDragging = false;
@@ -143,6 +151,15 @@ export class FloatingWindowUI {
 
     document.addEventListener("pointerup", onup);
     document.addEventListener("pointercancel", onup);
+
+    this.draggerListenersDestroy = () => {
+      document.removeEventListener("pointerdown", ondown);
+
+      document.removeEventListener("pointerdown", onmove);
+
+      document.removeEventListener("pointerdown", onup);
+      document.removeEventListener("pointerdown", onup);
+    }
 
     topBar.append(dragger);
     //Dragging End
@@ -190,10 +207,10 @@ export class FloatingWindowUI {
     const eWidth = config.expandedWidth ?? 208;
     const eHeight = config.expandedHeight ?? 272;
 
-    toggler.addEventListener("click", () => {
+    const ontoggle = () => {
       this.state.collapsed = !this.state.collapsed;
 
-      gsap.to(floatingWindow, {
+      gsap.to(this.floatingWindow, {
         width: this.state.collapsed ? cWidth : eWidth,
         height: this.state.collapsed ? cHeight : eHeight,
         duration: 0.3,
@@ -215,23 +232,36 @@ export class FloatingWindowUI {
         ease: "circ.inOut",
         overwrite: "auto"
       });
-    });
+    }
+
+    toggler.addEventListener("click", ontoggle);
+
+    this.togglerListenersDestroy = () => {
+      document.removeEventListener("click", ontoggle);
+    }
 
     topBar.append(toggler);
     //Expand/Collapse End
 
-    floatingWindow.append(topBar);
-    floatingWindow.append(collapsiblesWrapper, incollapsiblesWrapper);
+    this.floatingWindow.append(topBar);
+    this.floatingWindow.append(collapsiblesWrapper, incollapsiblesWrapper);
 
     if (typeof config.root == "string") {
       const root = document.querySelector(config.root);
       if (!root) {
         throw new Error(`FloatingWindowUI: no element matches "${config.root}"`);
       }
-      root.append(floatingWindow);
+      root.append(this.floatingWindow);
     }
     else {
-      config.root.append(floatingWindow);
+      config.root.append(this.floatingWindow);
     }
+  }
+
+  destroy() {
+    this.draggerListenersDestroy();
+    this.togglerListenersDestroy();
+
+    document.removeChild(this.floatingWindow);
   }
 }

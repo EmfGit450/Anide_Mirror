@@ -1,7 +1,7 @@
 import { gsap } from "gsap";
 
-import type { Engine } from "@babylonjs/core/Engines/engine";
-import type { WebGPUEngine } from "@babylonjs/core/Engines/webgpuEngine";
+import { type Engine } from "@babylonjs/core/Engines/engine";
+import { type WebGPUEngine } from "@babylonjs/core/Engines/webgpuEngine";
 
 interface DebuggerUIConfig {
   rootSelector: string;

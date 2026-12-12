@@ -90,19 +90,21 @@ export class DropdownUI {
         scaleY: this.listToggled ? 1 : 0,
         opacity: this.listToggled ? 1 : 0,
         ease: "power1.inOut",
-        duration: 0.3
+        duration: 0.3,
+        overwrite: "auto"
       });
       gsap.to(toggler, {
         rotation: this.listToggled ? -90 : 0,
         ease: "power1.inout",
-        duration: 0.01
+        duration: 0.01,
+        overwrite: "auto"
       });
     }
 
     if (typeof config.root == "string") {
       const root = document.querySelector(config.root);
       if (!root) {
-        throw new Error(`LayerCreationWindowsUI: no element matches ${config.root}`);
+        throw new Error(`DropdownUI: no element matches ${config.root}`);
       }
       root.append(dropdown);
     }
@@ -213,12 +215,14 @@ export class ActivationDropdownUI {
         scaleY: 0,
         opacity: 0,
         ease: "power1.inOut",
-        duration: 0.3
+        duration: 0.3,
+        overwrite: "auto"
       });
       gsap.to(toggler, {
         rotation: 0,
         ease: "power1.inout",
-        duration: 0.01
+        duration: 0.01,
+        overwrite: "auto"
       });
     }
 
@@ -236,19 +240,21 @@ export class ActivationDropdownUI {
         scaleY: this.listToggled ? 1 : 0,
         opacity: this.listToggled ? 1 : 0,
         ease: "power1.inOut",
-        duration: 0.3
+        duration: 0.3,
+        overwrite: "auto"
       });
       gsap.to(toggler, {
         rotation: this.listToggled ? -90 : 0,
         ease: "power1.inout",
-        duration: 0.01
+        duration: 0.01,
+        overwrite: "auto"
       });
     }
 
     if (typeof config.root == "string") {
       const root = document.querySelector(config.root);
       if (!root) {
-        throw new Error(`LayerCreationWindowsUI: no element matches ${config.root}`);
+        throw new Error(`ActivationDropdownUI: no element matches ${config.root}`);
       }
       root.append(dropdown);
     }

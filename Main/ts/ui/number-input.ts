@@ -64,7 +64,7 @@ export class NumberInputUI {
     if (typeof config.root == "string") {
       const root = document.querySelector(config.root);
       if (!root) {
-        throw new Error(`LayerCreationWindowsUI: no element matches ${config.root}`);
+        throw new Error(`NumberInputUI: no element matches ${config.root}`);
       }
       root.append(numInputDiv);
     }

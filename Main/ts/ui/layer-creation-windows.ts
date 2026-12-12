@@ -14,6 +14,8 @@ import "@babylonjs/core/Culling/ray";
 
 import { GlowLayer } from "@babylonjs/core/Layers/glowLayer";
 
+import { type ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
+
 import { Quaternion, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
 
@@ -57,7 +59,7 @@ interface LayerCreationWindowsUIConfig {
 
 export class LayerCreationWindowsUI {
   windowsWrapper: HTMLDivElement;
-  windows: FloatingWindowUI[];
+  windows: Map<number, FloatingWindowUI>;
 
   windowCount: number;
 
@@ -100,7 +102,7 @@ export class LayerCreationWindowsUI {
       config.wrapperRoot.append(this.windowsWrapper);
     }
 
-    this.windows = [];
+    this.windows = new Map();
 
     this.windowCount = 0;
 
@@ -187,7 +189,7 @@ export class LayerCreationWindowsUI {
       return;
     }
 
-    //UI Start
+    //Init Start
     const activationConfig = document.createElement("div");
     activationConfig.classList.add("activation-config");
     activationConfig.style.userSelect = "none";
@@ -256,7 +258,7 @@ export class LayerCreationWindowsUI {
 
           height: "19rem",
 
-          zIndex: this.baseZindex + this.windows.length,
+          zIndex: this.baseZindex + this.windowCount,
 
           pointerEvents: "auto"
         },
@@ -279,7 +281,7 @@ export class LayerCreationWindowsUI {
         y: this.spawnStartPos.y,
       }
     });
-    //UI End
+    //Init End
 
     //Data Init
     floatingWindow.data = {
@@ -311,25 +313,29 @@ export class LayerCreationWindowsUI {
       gsap.to(activityIndicator, {
         boxShadow: `0 0 1rem hsl(${randHue}, 100%, 80%)`,
         ease: "circ.inOut",
-        duration: 0.3
+        duration: 0.3,
+        overwrite: "auto"
       });
       gsap.to((preview.material as StandardMaterial).emissiveColor, {
         r: 0.2, g: 0.2, b: 0.2,
         ease: "circ.inOut",
-        duration: "0.3"
+        duration: 0.3,
+        overwrite: "auto"
       });
     };
 
     const indicateInactivity = () => {
-      gsap.to(activityIndicator.style, {
+      gsap.to(activityIndicator, {
         boxShadow: "0 0 1rem #111",
         ease: "circ.inOut",
-        duration: 0.3
+        duration: 0.3,
+        overwrite: "auto"
       });
       gsap.to((preview.material as StandardMaterial).emissiveColor, {
         r: 0, g: 0, b: 0,
         ease: "circ.inOut",
-        duration: "0.3"
+        duration: 0.3,
+        overwrite: "auto"
       });
     }
 
@@ -411,6 +417,9 @@ export class LayerCreationWindowsUI {
     //Shape End
 
     //Position Start
+    const GRID = 3.5;
+
+
     const gizmo = new AxisDragGizmo(new Vector3(1, 0, 0), undefined, this.utilLayer);
     gizmo.updateGizmoRotationToMatchAttachedMesh = true;
 
@@ -442,9 +451,7 @@ export class LayerCreationWindowsUI {
     if (maxX == -Infinity) maxX = -10.5;
 
 
-    const preview = CreateBox("layerPreview", {
-      size: 2.5
-    }, this.connectedNet.scene);
+    const preview = CreateBox("layerPreview", { size: 2.5 }, this.connectedNet.scene);
 
     const previewMat = new StandardMaterial("layerPreviewMat", this.connectedNet.scene);
     previewMat.diffuseColor = color3FromHSL(randHue, 1, randLightness);
@@ -460,12 +467,11 @@ export class LayerCreationWindowsUI {
 
     preview.parent = this.connectedNet.networkRoot;
 
-    preview.position.x = maxX + maxXtent * 1.25 + 10.5;
+    const camRadiusFactor = Math.log((this.connectedNet.scene.activeCamera as ArcRotateCamera).radius) ** 2;
+    preview.position.x = Math.round((maxX + camRadiusFactor) / GRID) * GRID;
 
     gizmo.attachedMesh = preview;
 
-
-    const GRID = 3.5;
 
     let activeSnapTween: gsap.core.Tween | null = null;
 
@@ -497,7 +503,11 @@ export class LayerCreationWindowsUI {
     });
     //Position End
 
+    //Destruction Start
+    
+    //Destruction End
+
     this.windowCount++;
-    this.windows.push(floatingWindow);
+    this.windows.set(this.baseZindex + this.windowCount, floatingWindow);
   }
 }

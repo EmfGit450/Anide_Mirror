@@ -154,6 +154,7 @@ export class UI {
         wrapperRoot: "body",
 
         maxWindows: 5,
+        //windows are absolutely positioned, their wrapper is as well, so absolute zIndex of 3 is needed
         baseZindex: 3,
 
         spawnStartPos: {
@@ -189,12 +190,14 @@ export class UI {
       gsap.to(this.settingsUI.root, {
         xPercent: this.state.settings.panelToggled ? 0 : 100,
         duration: 0.3,
-        ease: "expo.inOut"
+        ease: "expo.inOut",
+        overwrite: "auto"
       });
       gsap.to(this.settingsUI.toggler.parentElement, {
         x: () => (this.state.settings.panelToggled ? -this.settingsUI.root.offsetWidth : 0),
         duration: 0.3,
-        ease: "expo.inOut"
+        ease: "expo.inOut",
+        overwrite: "auto"
       });
     });
 
@@ -210,12 +213,14 @@ export class UI {
       gsap.to(this.builderUI.root, {
         xPercent: this.state.builder.panelToggled ? 0 : -100,
         duration: 0.3,
-        ease: "circ.inOut"
+        ease: "circ.inOut",
+        overwrite: "auto"
       });
       gsap.to(this.builderUI.toggler.parentElement, {
         x: () => (this.state.builder.panelToggled ? this.builderUI.root.offsetWidth : 0),
         duration: 0.3,
-        ease: "circ.inOut"
+        ease: "circ.inOut",
+        overwrite: "auto"
       });
     });
 
