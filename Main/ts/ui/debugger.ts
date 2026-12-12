@@ -75,9 +75,9 @@ export class DebuggerUI {
     const debugPerformance = root.querySelector(".performance") as HTMLElement;
     const debugBody = root.querySelector(".debugger-body") as HTMLElement;
 
-    const toggleChevronGChildren = Array.from(root.querySelector("g")!.children);
+    const toggleChevrons = Array.from(root.querySelector("g")!.children);
 
-    gsap.set(toggleChevronGChildren, { transformOrigin: "50% 50%" })
+    gsap.set(toggleChevrons, { transformOrigin: "50% 50%" });
 
     debugPerformance.style.overflow = "hidden";
     debugBody.style.overflow = "hidden";
@@ -103,7 +103,7 @@ export class DebuggerUI {
         overwrite: "auto"
       });
 
-      gsap.to(toggleChevronGChildren, {
+      gsap.to(toggleChevrons, {
         scale: this.toggled ? 1 : -1,
         overwrite: "auto"
       });
