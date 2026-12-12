@@ -404,10 +404,13 @@ export class LayerCreationWindowsUI {
 
     const allPreviews = this.connectedNet.networkRoot.getChildMeshes().filter(mesh => mesh.name == "layerPreview");
     let maxX = -Infinity;
+    let maxXtent = 2.5;
 
     for (let i = 0; i < allPreviews.length; i++) {
       const x = allPreviews[i]!.position.x; //x axis relative to the network's transform node
+      const xtent = allPreviews[i]!.scaling.x;
       if (x > maxX) maxX = x;
+      if (xtent > maxXtent) maxXtent = xtent;
     }
 
     if (maxX == -Infinity) maxX = -10.5;
@@ -431,7 +434,7 @@ export class LayerCreationWindowsUI {
 
     preview.parent = this.connectedNet.networkRoot;
 
-    preview.position.x = maxX + 10.5;
+    preview.position.x = maxX + maxXtent * 1.25 + 10.5;
 
     gizmo.attachedMesh = preview;
 
