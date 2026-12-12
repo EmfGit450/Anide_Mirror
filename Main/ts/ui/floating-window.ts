@@ -2,7 +2,7 @@ import { gsap } from "gsap";
 
 
 interface FloatingWindowUIConfig {
-  rootSelector: string;
+  root: HTMLElement | string;
 
   children: HTMLElement[];
   attrs: {
@@ -223,10 +223,15 @@ export class FloatingWindowUI {
     floatingWindow.append(topBar);
     floatingWindow.append(collapsiblesWrapper, incollapsiblesWrapper);
 
-    const root = document.querySelector(config.rootSelector);
-    if (!root) {
-      throw new Error(`FloatingWindowUI: no element matches "${config.rootSelector}"`);
+    if (typeof config.root == "string") {
+      const root = document.querySelector(config.root);
+      if (!root) {
+        throw new Error(`FloatingWindowUI: no element matches "${config.root}"`);
+      }
+      root.append(floatingWindow);
     }
-    root.append(floatingWindow);
+    else {
+      config.root.append(floatingWindow);
+    }
   }
 }

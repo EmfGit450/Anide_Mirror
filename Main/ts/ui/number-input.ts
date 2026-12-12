@@ -1,6 +1,5 @@
 interface NumberInputConfig {
-  rootSelector: string | undefined;
-  rootElement: HTMLElement | undefined;
+  root: HTMLElement | string;
 
   stylesObject: object | undefined;
 
@@ -44,11 +43,6 @@ export class NumberInputUI {
       holdEnd: () => {}
     }
 
-    console.assert(
-      (config.rootSelector == null) != (config.rootElement == null),
-      "Either rootSelector or rootElement must be provided"
-    );
-
     const numInputDiv = document.createElement("div");
     numInputDiv.classList.add("number-input");
     numInputDiv.innerHTML = `
@@ -67,8 +61,16 @@ export class NumberInputUI {
       </button>
     `;
 
-    if (config.rootSelector) document.querySelector(config.rootSelector!)!.append(numInputDiv);
-    else config.rootElement!.append(numInputDiv);
+    if (typeof config.root == "string") {
+      const root = document.querySelector(config.root);
+      if (!root) {
+        throw new Error(`LayerCreationWindowsUI: no element matches ${config.root}`);
+      }
+      root.append(numInputDiv);
+    }
+    else {
+      config.root.append(numInputDiv);
+    }
 
     Object.assign(numInputDiv.style, config.stylesObject);
 
