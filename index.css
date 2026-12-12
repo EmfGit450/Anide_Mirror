@@ -19,7 +19,7 @@ body {
 
 header {
   text-shadow: 0 0 1rem #ffffff59;
-	font-size: 4.2rem;  
+	font-size: 4.2rem;
 }
 
 .description {
@@ -42,14 +42,14 @@ header {
 }
 
 .main-links {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  row-gap: 2rem;
+  display: flex;
+  flex-direction: column;
   justify-items: center;
-  align-items: center;
-  margin-top: 2rem;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 2rem
 }
-	    
+
 nav a {
   user-select: none;
   pointer-events: none;
@@ -57,11 +57,12 @@ nav a {
 
 	transition: 0.3s;
 	box-shadow: 0 0 1rem #111111;
-	background: linear-gradient(51deg, #090909, #151515);
+	background: linear-gradient(51deg, #070707, #090909);
 	color: #FFF;
 	width: 100%;
 	max-width: 24rem;
 	padding: 1.1rem;
+	border: 1px solid #222;
 	border-radius: 1rem;
   font-size: 2.5rem;
 
@@ -80,7 +81,7 @@ nav a:hover, a:active {
 		font-size: 2rem;
 		max-width: 19rem;
 	}
-	
+
   p {
     font-size: 2rem;
 	}
@@ -92,7 +93,7 @@ nav a:hover, a:active {
 		justify-items: start;
 		align-items: start;
 	}
-  
+
 	body {
 	  padding: 2rem;
 	}
