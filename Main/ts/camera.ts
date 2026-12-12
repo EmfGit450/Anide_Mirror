@@ -1,4 +1,4 @@
-import type { Scene } from "@babylonjs/core/scene";
+import { type Scene } from "@babylonjs/core/scene";
 import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 
