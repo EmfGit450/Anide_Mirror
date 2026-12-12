@@ -1,7 +1,5 @@
 import { gsap } from "gsap";
 
-import { Color3 } from "@babylonjs/core/Maths/math.color";
-
 
 interface FloatingWindowUIConfig {
   rootSelector: string;
