@@ -279,7 +279,10 @@ export class LayerCreationWindowsUI {
       startPos: {
         x: this.spawnStartPos.x,
         y: this.spawnStartPos.y,
-      }
+      },
+
+
+      onDestroyCallback: () => {}
     });
     //Init End
 
@@ -504,7 +507,13 @@ export class LayerCreationWindowsUI {
     //Position End
 
     //Destruction Start
-    
+    floatingWindow.setOnDestroyCallback(() => {
+      gizmo.dispose();
+      gizmoMesh.dispose();
+      preview.dispose();
+
+      this.windows.delete(this.baseZindex + this.windowCount);
+    });
     //Destruction End
 
     this.windowCount++;

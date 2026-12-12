@@ -23,9 +23,14 @@ interface FloatingWindowUIConfig {
   expandedHeight: number | undefined;
 
   startPos: { x: number, y: number };
+
+
+  onDestroyCallback: () => void;
 }
 
 export class FloatingWindowUI {
+  windowRoot: HTMLElement | null;
+
   state: {
     collapsed: boolean;
 
@@ -46,12 +51,21 @@ export class FloatingWindowUI {
 
   data: any;
 
+
+  onDestroyCallback: () => void;
+
+
   private floatingWindow: HTMLDivElement
+
   private draggerListenersDestroy: () => void;
   private togglerListenersDestroy: () => void;
 
   constructor(config: FloatingWindowUIConfig) {
     //Init Start
+    this.windowRoot = (typeof config.root == "string")
+      ? document.querySelector(config.root) as HTMLElement | null
+      : config.root;
+
     this.state = {
       collapsed: false,
 
@@ -89,14 +103,16 @@ export class FloatingWindowUI {
 
     this.state.zIndex = parseInt(this.floatingWindow.style.zIndex);
 
+    this.onDestroyCallback = config.onDestroyCallback;
+    //Init End
 
+    //Topbar
     const topBar = document.createElement("div");
     topBar.classList.add("topBar", "floating-window-no-collapse");
     Object.assign(topBar.style, {
       display: "flex",
       justifyContent: "space-between"
     });
-    //Init End
 
     //Dragging Start
     const dragger = document.createElement("button");
@@ -153,16 +169,24 @@ export class FloatingWindowUI {
     document.addEventListener("pointercancel", onup);
 
     this.draggerListenersDestroy = () => {
-      document.removeEventListener("pointerdown", ondown);
+      dragger.removeEventListener("pointerdown", ondown);
 
-      document.removeEventListener("pointerdown", onmove);
+      dragger.removeEventListener("pointerdown", onmove);
 
-      document.removeEventListener("pointerdown", onup);
-      document.removeEventListener("pointerdown", onup);
+      dragger.removeEventListener("pointerdown", onup);
+      dragger.removeEventListener("pointerdown", onup);
     }
 
     topBar.append(dragger);
     //Dragging End
+
+    //Toggle & Destroy Bar
+    const toggleDestroyBar = document.createElement("div");
+    toggleDestroyBar.classList.add("toggleDestroyBar");
+    Object.assign(toggleDestroyBar.style, {
+      display: "flex",
+      gap: "0.3rem"
+    });
 
     //Expand/Collapse Start
     const toggler = document.createElement("button");
@@ -201,7 +225,7 @@ export class FloatingWindowUI {
       Object.assign(incollapsiblesWrapper.style, config.styles.incollapsiblesWrapper);
     }
 
-    const cWidth = config.collapsedWidth ?? 96;
+    const cWidth = config.collapsedWidth ?? 128;
     const cHeight = config.collapsedHeight ?? 54;
 
     const eWidth = config.expandedWidth ?? 208;
@@ -237,31 +261,58 @@ export class FloatingWindowUI {
     toggler.addEventListener("click", ontoggle);
 
     this.togglerListenersDestroy = () => {
-      document.removeEventListener("click", ontoggle);
+      toggler.removeEventListener("click", ontoggle);
     }
 
-    topBar.append(toggler);
+    toggleDestroyBar.append(toggler);
     //Expand/Collapse End
 
+    //Destroy Start
+    const destroyer = document.createElement("button");
+
+    destroyer.innerHTML = `
+      <svg viewBox="0 0 32 32">
+        <g transform-origin="center" transform="scale(0.6)" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+          <path d="M16 16 30 2" />
+          <path d="M16 16 2 2" />
+          <path d="M16 16 2 30" />
+          <path d="M16 16 30 30" />
+        </g>
+      </svg>
+    `;
+    destroyer.style.cursor = "pointer";
+
+    const ondestroy = () => {
+      this.onDestroyCallback();
+
+      destroyer.removeEventListener("click", ondestroy);
+      this.destroyDraggerTogglerRoot();
+    }
+
+    destroyer.addEventListener("click", ondestroy);
+
+    toggleDestroyBar.append(destroyer);
+    //Destroy End
+
+    topBar.append(toggleDestroyBar);
     this.floatingWindow.append(topBar);
     this.floatingWindow.append(collapsiblesWrapper, incollapsiblesWrapper);
 
-    if (typeof config.root == "string") {
-      const root = document.querySelector(config.root);
-      if (!root) {
-        throw new Error(`FloatingWindowUI: no element matches "${config.root}"`);
-      }
-      root.append(this.floatingWindow);
+
+    if (!this.windowRoot) {
+      throw new Error(`FloatingWindowUI: no element matches "${config.root}"`);
     }
-    else {
-      config.root.append(this.floatingWindow);
-    }
+    this.windowRoot.append(this.floatingWindow);
   }
 
-  destroy() {
+  setOnDestroyCallback(callback: () => void) {
+    this.onDestroyCallback = callback;
+  }
+
+  private destroyDraggerTogglerRoot() {
     this.draggerListenersDestroy();
     this.togglerListenersDestroy();
 
-    document.removeChild(this.floatingWindow);
+    this.windowRoot!.removeChild(this.floatingWindow);
   }
 }
