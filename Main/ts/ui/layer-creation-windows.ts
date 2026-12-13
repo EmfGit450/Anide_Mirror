@@ -470,8 +470,12 @@ export class LayerCreationWindowsUI {
 
     preview.parent = this.connectedNet.networkRoot;
 
-    const camRadiusFactor = Math.log((this.connectedNet.scene.activeCamera as ArcRotateCamera).radius) ** 2;
-    preview.position.x = Math.round((maxX + camRadiusFactor * 0.8) / GRID) * GRID;
+    let targetX = (this.connectedNet.scene.activeCamera as ArcRotateCamera).target.x;
+    if (targetX <= maxX) targetX = maxX + 3.5;
+
+    //need collision check(simple one)
+
+    preview.position.x = Math.round(targetX / GRID) * GRID;
 
     gizmo.attachedMesh = preview;
 
