@@ -508,11 +508,19 @@ export class LayerCreationWindowsUI {
 
     //Destruction Start
     floatingWindow.setOnDestroyCallback(() => {
-      gizmo.dispose();
-      gizmoMesh.dispose();
-      preview.dispose();
+      gsap.to([gizmoMesh.scaling, preview.scaling], {
+        x: 0, y: 0, z: 0,
+        ease: "circ.inOut",
+        duration: 0.3,
+        onComplete: () => {
+          gizmo.dispose();
+          gizmoMesh.dispose();
+          preview.dispose();
 
-      this.windows.delete(this.baseZindex + this.windowCount);
+          this.windowCount--;
+          this.windows.delete(this.baseZindex + this.windowCount);
+        }
+      });
     });
     //Destruction End
 

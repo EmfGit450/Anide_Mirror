@@ -313,6 +313,14 @@ export class FloatingWindowUI {
     this.draggerListenersDestroy();
     this.togglerListenersDestroy();
 
-    this.windowRoot!.removeChild(this.floatingWindow);
+    gsap.to(this.floatingWindow, {
+      scale: 0,
+      transformOrigin: "0 0",
+      ease: "circ.inOut",
+      duration: 0.3,
+      onComplete: () => {
+        this.windowRoot!.removeChild(this.floatingWindow);
+      }
+    });
   }
 }
