@@ -4,10 +4,10 @@ pages:
   script:
     - cd Main
     - bun ci
-    - bun run build
+    - bun run build:prod
     - cd ..
     - mkdir -p public
-    - cp -r Main public/
+    - cp -r Main/dist/* public/
     - cp index.* public/
   artifacts:
     paths:
