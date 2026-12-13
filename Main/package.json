@@ -1,15 +1,18 @@
 {
-  "sideEffects": false,
   "dependencies": {
     "@babylonjs/core": "^9.39.0",
     "gsap": "^3.15.1"
   },
   "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.12",
     "prettier": "^3.10.2"
   },
   "scripts": {
-    "build": "bun build ts/editor.ts --outdir=dist --target=browser --format=esm --sourcemap=external --minify",
-    "watch": "bun build ts/editor.ts --outdir=dist --target=browser --format=esm --sourcemap=external --minify --watch",
+    "build": "bun run build.ts",
+    "watch": "bun run build.ts --watch",
+    "build:prod": "bun run build.ts prod",
+    "watch:prod": "bun run build.ts prod --watch",
     "serve": "bun run server.ts",
     "check": "tsc --noEmit",
     "format": "prettier --write ."

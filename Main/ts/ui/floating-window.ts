@@ -280,7 +280,11 @@ export class FloatingWindowUI {
         </g>
       </svg>
     `;
-    destroyer.style.cursor = "pointer";
+    Object.assign(destroyer.style, {
+      background: "radial-gradient(circle, #f55, #ff1603)",
+
+      cursor: "pointer"
+    });
 
     const ondestroy = () => {
       this.onDestroyCallback();

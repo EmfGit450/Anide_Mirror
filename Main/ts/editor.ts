@@ -14,7 +14,6 @@ import { Network } from "./structure";
 import { UI } from "./ui/main";
 import { DebuggerUI } from "./ui/debugger";
 
-
 //Init Start
 let engine: WebGPUEngine | Engine | null = null;
 

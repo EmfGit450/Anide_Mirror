@@ -314,7 +314,7 @@ export class LayerCreationWindowsUI {
 
     const indicateActivity = () => {
       gsap.to(activityIndicator, {
-        boxShadow: `0 0 1rem hsl(${randHue}, 100%, 80%)`,
+        boxShadow: `0 0 1rem hsl(${randHue}, 100%, 70%)`,
         ease: "circ.inOut",
         duration: 0.3,
         overwrite: "auto"
@@ -451,7 +451,7 @@ export class LayerCreationWindowsUI {
       if (xtent > maxXtent) maxXtent = xtent;
     }
 
-    if (maxX == -Infinity) maxX = -10.5;
+    if (maxX == -Infinity) maxX = -7;
 
 
     const preview = CreateBox("layerPreview", { size: 2.5 }, this.connectedNet.scene);
@@ -471,7 +471,7 @@ export class LayerCreationWindowsUI {
     preview.parent = this.connectedNet.networkRoot;
 
     const camRadiusFactor = Math.log((this.connectedNet.scene.activeCamera as ArcRotateCamera).radius) ** 2;
-    preview.position.x = Math.round((maxX + camRadiusFactor) / GRID) * GRID;
+    preview.position.x = Math.round((maxX + camRadiusFactor * 0.8) / GRID) * GRID;
 
     gizmo.attachedMesh = preview;
 

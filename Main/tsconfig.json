@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "rootDir": "./ts",
+    "rootDir": ".",
     "outDir": "./dist",
 
     "target": "ES2022",
@@ -24,8 +24,10 @@
     "noPropertyAccessFromIndexSignature": true,
 
     "isolatedModules": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+
+    "types": ["bun", "node"]
   },
 
-  "include": ["ts"]
+  "include": ["ts", "*.ts"],
 }
