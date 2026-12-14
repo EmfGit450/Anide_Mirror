@@ -2,6 +2,7 @@ import { type Scene } from "@babylonjs/core/scene";
 import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 
+import { CreateGreasedLine } from "@babylonjs/core/Meshes/Builders/greasedLineBuilder";
 //bn -> babylonjs
 
 export class Camera {
@@ -31,5 +32,20 @@ export class Camera {
     this.bnCamera.panningSensibility = 200;
 
     this.bnCamera.inertia = 0.9;
+
+
+    //DEBUG
+    let greasedline = CreateGreasedLine("line", {
+      points: [this.bnCamera.position, this.bnCamera.target],
+      updatable: true
+    }, {}, this.bnScene);
+
+    setInterval(() => {
+      greasedline.dispose();
+      greasedline = CreateGreasedLine("line", {
+        points: [this.bnCamera.position, this.bnCamera.target],
+        updatable: true
+      }, {}, this.bnScene);
+    }, 2000);
   }
 }

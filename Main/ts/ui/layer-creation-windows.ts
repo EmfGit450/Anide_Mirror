@@ -442,13 +442,21 @@ export class LayerCreationWindowsUI {
 
     const allPreviews = this.connectedNet.networkRoot.getChildMeshes().filter(mesh => mesh.name == "layerPreview");
     let maxX = -Infinity;
-    let maxXtent = 1;
+    let minX = Infinity;
+    let mxhForward = 1;
+    let mnhForward = 1;
 
     for (let i = 0; i < allPreviews.length; i++) {
       const x = allPreviews[i]!.position.x; //x axis relative to the network's transform node
-      const xtent = allPreviews[i]!.scaling.x;
-      if (x > maxX) maxX = x;
-      if (xtent > maxXtent) maxXtent = xtent;
+      const scalex = allPreviews[i]!.scaling.x; //extent of the preview furthest from [0,0,0]
+      if (x > maxX) {
+        maxX = x;
+        mxhForward = 1.25 * scalex; //need half-forward
+      }
+      if (x < minX) {
+        minX = x;
+        mnhForward = 1.25 * scalex;
+      }
     }
 
     if (maxX == -Infinity) maxX = -7;
@@ -471,9 +479,23 @@ export class LayerCreationWindowsUI {
     preview.parent = this.connectedNet.networkRoot;
 
     let targetX = (this.connectedNet.scene.activeCamera as ArcRotateCamera).target.x;
-    if (targetX <= maxX) targetX = maxX + 3.5;
+    console.log(
+      "tX: ", targetX,
+      "\nmaxX: ", maxX,
+      "\nminX: ", minX,
+      "\nmxhForward: ", mxhForward,
+      "\nmnhForward: ", mnhForward
+    )
+    if (targetX < maxX + mxhForward && targetX > maxX - mxhForward) {
+      console.log("Inside max")
+      targetX = maxX + mxhForward + 3.5;
+    }
+    else if (targetX < minX + mnhForward && targetX > minX - mnhForward) {
+      console.log("Inside min")
+      targetX = minX - mnhForward - 3.5;
+    }
 
-    //need collision check(simple one)
+    //need to spawn not at targetX but at the intersection of 
 
     preview.position.x = Math.round(targetX / GRID) * GRID;
 

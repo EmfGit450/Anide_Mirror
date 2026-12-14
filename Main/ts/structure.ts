@@ -291,14 +291,9 @@ export class Network {
       width: 0.02,
     };
 
-    const baseMesh = CreateGreasedLine(
-      `4_${meshId}_B`,
-      {
-        points: base_fts,
-      },
-      materialOptions,
-      this.scene
-    );
+    const baseMesh = CreateGreasedLine(`4_${meshId}_B`, {
+      points: base_fts,
+    }, materialOptions, this.scene);
 
     baseMesh.parent = this.networkRoot;
 
@@ -308,14 +303,9 @@ export class Network {
     meshes.push(baseMesh as GreasedLineMesh);
 
     if (detail_fts.length > 0) {
-      const detailMesh = CreateGreasedLine(
-        `4_${meshId}_D`,
-        {
-          points: detail_fts,
-        },
-        materialOptions,
-        this.scene
-      );
+      const detailMesh = CreateGreasedLine(`4_${meshId}_D`, {
+        points: detail_fts,
+      }, materialOptions, this.scene);
 
       detailMesh.parent = this.networkRoot;
 
@@ -328,14 +318,9 @@ export class Network {
     }
 
     if (high_detail_fts.length > 0) {
-      const highDetailMesh = CreateGreasedLine(
-        `4_${meshId}_H`,
-        {
-          points: high_detail_fts,
-        },
-        materialOptions,
-        this.scene
-      );
+      const highDetailMesh = CreateGreasedLine(`4_${meshId}_H`, {
+        points: high_detail_fts,
+      }, materialOptions, this.scene);
 
       highDetailMesh.parent = this.networkRoot;
 
@@ -348,14 +333,9 @@ export class Network {
     }
 
     if (max_detail_fts.length > 0) {
-      const maxDetailMesh = CreateGreasedLine(
-        `4_${meshId}_X`,
-        {
-          points: max_detail_fts,
-        },
-        materialOptions,
-        this.scene
-      );
+      const maxDetailMesh = CreateGreasedLine(`4_${meshId}_X`, {
+        points: max_detail_fts,
+      }, materialOptions, this.scene);
 
       maxDetailMesh.parent = this.networkRoot;
 
