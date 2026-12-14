@@ -4,7 +4,7 @@ import { gsap } from "gsap";
 import { Vector3, Quaternion } from "@babylonjs/core/Maths/math.vector";
 
 
-import { LayerCreationWindowsUI } from "./layer-creation-windows";
+import { LayerCreationWindowsUI } from "./layer_creation_windows/layer-creation-windows";
 
 import { Network } from "../structure";
 

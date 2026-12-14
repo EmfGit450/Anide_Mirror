@@ -52,7 +52,7 @@ export class NumberInputUI {
         </svg>
       </button>
 
-      <label class="number-input-value" class="number-input">${this.value}</label>
+      <label class="number-input-value">${this.value}</label>
 
       <button class="number-input-decrementer">
         <svg viewBox="0 0 6 6" >

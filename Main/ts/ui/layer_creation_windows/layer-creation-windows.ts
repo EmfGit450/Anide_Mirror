@@ -19,11 +19,11 @@ import { type ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
 import { Quaternion, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
 
-import { Network } from "../structure";
+import { Network } from "../../structure";
 
-import { FloatingWindowUI } from "./floating-window";
-import { NumberInputUI } from "./number-input";
-import { ActivationDropdownUI } from "./dropdown";
+import { FloatingWindowUI } from "../floating-window";
+import { NumberInputUI } from "../number-input";
+import { DropdownUI } from "../dropdown";
 
 
 function color3FromHSL(h: number, s: number, l: number) {
@@ -73,7 +73,6 @@ export class LayerCreationWindowsUI {
 
 
   utilLayer: UtilityLayerRenderer;
-  glowLayer: GlowLayer;
   gizmosLayer: TransformNode;
 
   gizmoLatheShape: Vector3[];
@@ -116,7 +115,7 @@ export class LayerCreationWindowsUI {
 
 
     this.utilLayer = new UtilityLayerRenderer(config.network.scene);
-    this.glowLayer = new GlowLayer("preview glow", config.network.scene);
+    new GlowLayer("preview glow", config.network.scene);
     this.gizmosLayer = new TransformNode("gizmos layer", this.utilLayer.utilityLayerScene);
 
     this.gizmoLatheShape = [
@@ -293,7 +292,7 @@ export class LayerCreationWindowsUI {
     };
 
     //Activation Start
-    const activationDropdown = new ActivationDropdownUI({
+    const activationDropdown = new DropdownUI({
       root: activationConfig,
 
       stylesObject: {
@@ -495,7 +494,7 @@ export class LayerCreationWindowsUI {
       targetX = minX - mnhForward - 3.5;
     }
 
-    //need to spawn not at targetX but at the intersection of 
+    //need to spawn not at targetX but at the intersection of the ray from the camera to the target
 
     preview.position.x = Math.round(targetX / GRID) * GRID;
 
@@ -543,8 +542,8 @@ export class LayerCreationWindowsUI {
           gizmoMesh.dispose();
           preview.dispose();
 
-          this.windowCount--;
           this.windows.delete(this.baseZindex + this.windowCount);
+          this.windowCount--;
         }
       });
     });

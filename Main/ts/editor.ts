@@ -2,7 +2,7 @@ import { Engine } from "@babylonjs/core/Engines/engine";
 import { WebGPUEngine } from "@babylonjs/core/Engines/webgpuEngine";
 import { Scene } from "@babylonjs/core/scene";
 
-import { Camera } from "./camera";
+import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
 
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
@@ -34,6 +34,29 @@ async function createEngine(canvas: HTMLCanvasElement) {
   console.log("Ann - Using WebGL");
   return new Engine(canvas, true);
 }
+
+function createCamera(canvas: HTMLCanvasElement, scene: Scene) {
+  const camera = new ArcRotateCamera(
+    "camera",
+    -Math.PI / 2,
+    Math.PI / 2,
+    20,
+    Vector3.Zero(),
+    scene
+  );
+
+  camera.lowerRadiusLimit = 4;
+  camera.upperRadiusLimit = 260;
+
+  camera.wheelPrecision = 10;
+  camera.panningSensibility = 200;
+
+  camera.inertia = 0.9;
+
+  camera.attachControl(canvas, true);
+
+  return camera;
+}
 //Init End
 
 async function Main() {
@@ -45,7 +68,7 @@ async function Main() {
 
   new HemisphericLight("light", new Vector3(0, 80, 0), scene);
 
-  new Camera({ scene: scene, canvas: canvas });
+  createCamera(canvas, scene);
 
   //Tests Start (AI assistance used for quick testing)
   const net = new Network(scene);
@@ -95,7 +118,8 @@ async function Main() {
   const ui = new UI(settingsConfig, builderConfig);
   //Tests End
 
-  engine.runRenderLoop(() => { scene.render(); });
+  let renderingPaused = false;
+  engine.runRenderLoop(() => { if (!renderingPaused) scene.render(); });
 
   //@ts-ignore
   window.net = () => net;
@@ -113,15 +137,7 @@ async function Main() {
 
   window.addEventListener("resize", () => {
     engine?.resize();
-
-    const sseDisplay = getComputedStyle(document.querySelector(".small-screen-error")!).display;
-
-    if (sseDisplay == "none") {
-      engine?.runRenderLoop(() => {});
-    }
-    else if (sseDisplay == "flex") {
-      engine?.runRenderLoop(() => { scene.render(); });
-    }
+    renderingPaused = getComputedStyle(document.querySelector(".small-screen-error")!).display === "flex";
   });
 
   window.addEventListener("dblclick", () => { document.documentElement.requestFullscreen(); });

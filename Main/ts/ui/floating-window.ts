@@ -171,10 +171,10 @@ export class FloatingWindowUI {
     this.draggerListenersDestroy = () => {
       dragger.removeEventListener("pointerdown", ondown);
 
-      dragger.removeEventListener("pointerdown", onmove);
+      dragger.removeEventListener("pointermove", onmove);
 
-      dragger.removeEventListener("pointerdown", onup);
-      dragger.removeEventListener("pointerdown", onup);
+      dragger.removeEventListener("pointerleave", onup);
+      dragger.removeEventListener("pointercancel", onup);
     }
 
     topBar.append(dragger);
