@@ -18,21 +18,22 @@ const enum ActivationType {
   Softmax,
 }
 
-interface Connection {
+export interface Connection {
   type: ConnectionType;
   input: Layer;
   output: Layer;
 }
 
-interface Layer {
+export interface Layer {
   activation: ActivationType;
   shape: number[]; //[forward, vertical, horizontal], prod(shape) is size
 }
 
 
-export type NetworkRendererCommand =
-  { command: "addLayer", data: Layer } |
-  { command: "addConnection", data: Connection }
+export type NetworkEvents = {
+  addLayer: Layer;
+  addConnection: Connection;
+}
 
 
 export class Network {
@@ -48,32 +49,53 @@ export class Network {
     dense: 0,
     residualPad: 0,
     residualTransform: 0
+  };
+
+
+  private listeners: Map<keyof NetworkEvents, ((data: any) => void)[]> = new Map();
+
+
+  constructor() {
+    this.listeners.set("addLayer", []);
+    this.listeners.set("addConnection", []);
   }
 
-  private _rendererCommandQueue: NetworkRendererCommand[] = [];
 
-  constructor() { }
-
-
-  get rendererCommandQueue() { return this._rendererCommandQueue; }
-
-  commandExecuted() { this._rendererCommandQueue.splice(0, 1); }
+  on<E extends keyof NetworkEvents>(event: E, callback: (payload: NetworkEvents[E]) => void): void {
+    this.listeners.get(event)!.push(callback);
+  }
 
 
   get layerCount() { return this._layerCount; }
+
   get connectionCount() { return this._connectionCount; }
 
   addLayer(layer: Layer) {
     this.layers.push(layer);
-    this._rendererCommandQueue.push(
-      { command: "addLayer", data: layer }
-    );
+    this._layerCount++;
+
+    for (const callback of this.listeners.get("addLayer")!) {
+      callback(layer);
+    }
   }
+
   addConnection(connection: Connection) {
     this.connections.push(connection);
-    this._rendererCommandQueue.push(
-      { command: "addConnection", data: connection }
-    );
+    switch (connection.type) {
+      case ConnectionType.Dense:
+        this._connectionCount.dense++;
+        break;
+      case ConnectionType.ResidualPad:
+        this._connectionCount.residualPad++;
+        break;
+      case ConnectionType.ResidualTransform:
+        this._connectionCount.residualTransform++;
+        break;
+    }
+
+    for (const callback of this.listeners.get("addConnection")!) {
+      callback(connection);
+    }
   }
 
 

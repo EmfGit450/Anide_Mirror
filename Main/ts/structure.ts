@@ -29,53 +29,6 @@
 //   return view.getUint32(0, true) + view.getUint16(4, true) * 0x100000000 + buf[6]! * 0x10000000000;
 // }
 
-
-// export const enum ConnectionType {
-//   Dense = 100,
-//   ResidualPad,
-//   ResidualTransform,
-// }
-
-// export const enum ActivationType {
-//   Linear = 1,
-//   Sigmoid,
-//   Tanh,
-//   Mish,
-//   Swish,
-//   Softplus,
-//   ReLU,
-//   LeakyReLU, //alpha = 0.1
-//   GELU,
-//   ELU,
-//   Softmax,
-// }
-
-
-// export interface ConnectionData {
-//   //Render
-//   id: number | undefined;
-//   ids: Float64Array | undefined;
-
-//   //Data
-//   type: ConnectionType;
-//   input: LayerData;
-//   output: LayerData;
-// }
-
-// export interface LayerData {
-//   //Render
-//   id: number | undefined;
-//   pos: number[];
-
-//   //Data
-//   activation: ActivationType | undefined;
-//   shape: number[]; //[forward, vertical, horizontal]
-
-//   //Internal
-//   _sequence_index: number | undefined;
-// }
-
-
 // export class Network {
 //   metadata: {
 //     layerCount: number;
