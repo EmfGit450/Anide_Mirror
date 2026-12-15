@@ -13,33 +13,29 @@ import { Network, Layer, Connection } from "./network";
 class NetworkRenderer {
   private scene: Scene;
 
-  private activationMaterial: StandardMaterial;
+  private layerMaterial: StandardMaterial;
 
   constructor(network: Network, scene: Scene) {
     this.scene = scene;
 
-    this.activationMaterial = new StandardMaterial("hologramBlue", this.scene);
-    this.activationMaterial.diffuseColor = new Color3(0.2, 0.6, 1.0);
-    this.activationMaterial.emissiveColor = new Color3(0.05, 0.15, 0.25);
+    this.layerMaterial = new StandardMaterial("hologramBlue", this.scene);
+    this.layerMaterial.diffuseColor = new Color3(0.2, 0.6, 1.0);
+    this.layerMaterial.emissiveColor = new Color3(0.05, 0.15, 0.25);
 
-    this.activationMaterial.specularColor = new Color3(0, 0, 0);
-    this.activationMaterial.specularPower = 1;
-    this.activationMaterial.disableLighting = false;
+    this.layerMaterial.specularColor = new Color3(0, 0, 0);
+    this.layerMaterial.specularPower = 1;
+    this.layerMaterial.disableLighting = false;
 
 
     network.on("addLayer", layer => { this.createLayerMesh(layer); })
   }
 
   createLayerMesh(layer: Layer) {
-    const layerMesh = CreateSphere(
-    //       `0_${meshId}`,
-    //       {
-    //         diameter: 2,
-    //         segments: 7,
-    //       },
-    //       this.scene
-    //     );
-    //     layerMesh.material = this.NeuronMaterial;
+    // const layerMesh = CreateSphere(`layer`, {
+    //   diameter: 2,
+    //   segments: 7,
+    // }, this.scene);
+    // layerMesh.material = this.layerMaterial;
   }
 
   createConnectionMesh(connection: Connection) {
