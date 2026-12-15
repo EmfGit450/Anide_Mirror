@@ -2,3 +2,4 @@ node_modules/
 dist/
 server.ts
 push
+.gitlab-ci.yml

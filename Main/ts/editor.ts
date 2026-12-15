@@ -10,7 +10,7 @@ import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 
 
-import { Network } from "./structure";
+import { Network } from "./network";
 import { UI } from "./ui/main";
 import { DebuggerUI } from "./ui/debugger";
 
@@ -71,7 +71,7 @@ async function Main() {
   createCamera(canvas, scene);
 
   //Tests Start (AI assistance used for quick testing)
-  const net = new Network(scene);
+  const net = new Network();
 
 
   const settingsConfig = {

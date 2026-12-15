@@ -1,10 +1,15 @@
-const enum ConnectionType {
+/*
+  This file contains the network class, and data.
+  It handles events as well
+*/
+
+export const enum ConnectionType {
   Dense = 100,
   ResidualPad,
   ResidualTransform,
 }
 
-const enum ActivationType {
+export const enum ActivationType {
   Linear = 1,
   Sigmoid,
   Tanh,
@@ -45,11 +50,11 @@ export class Network {
     dense: number,
     residualPad: number,
     residualTransform: number
-  } = {
+  } = Object.freeze({
     dense: 0,
     residualPad: 0,
     residualTransform: 0
-  };
+  });
 
 
   private listeners: Map<keyof NetworkEvents, ((data: any) => void)[]> = new Map();
@@ -83,13 +88,24 @@ export class Network {
     this.connections.push(connection);
     switch (connection.type) {
       case ConnectionType.Dense:
-        this._connectionCount.dense++;
+        this._connectionCount = Object.freeze({
+          ...this._connectionCount,
+          dense: this._connectionCount.dense + 1
+        });
         break;
+
       case ConnectionType.ResidualPad:
-        this._connectionCount.residualPad++;
+        this._connectionCount = Object.freeze({
+          ...this._connectionCount,
+          residualPad: this._connectionCount.residualPad + 1
+        });
         break;
+
       case ConnectionType.ResidualTransform:
-        this._connectionCount.residualTransform++;
+        this._connectionCount = Object.freeze({
+          ...this._connectionCount,
+          residualTransform: this._connectionCount.residualTransform + 1
+        });
         break;
     }
 
