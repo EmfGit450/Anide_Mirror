@@ -11,6 +11,7 @@ import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 
 
 import { Network } from "./network";
+import { NetworkRenderer } from "./network-renderer";
 import { UI } from "./ui/main";
 import { DebuggerUI } from "./ui/debugger";
 
@@ -24,14 +25,14 @@ async function createEngine(canvas: HTMLCanvasElement) {
 
       await webgpuEngine.initAsync();
 
-      console.log("Ann - Using WebGPU");
+      console.log("[Ann] Using WebGPU");
       return webgpuEngine;
     } catch (error) {
-      console.warn("Ann - WebGPU initialization failed; falling back to WebGL", error);
+      console.warn("[Ann] WebGPU initialization failed; falling back to WebGL", error);
     }
   }
 
-  console.log("Ann - Using WebGL");
+  console.log("[Ann] Using WebGL");
   return new Engine(canvas, true);
 }
 
@@ -70,9 +71,10 @@ async function Main() {
 
   createCamera(canvas, scene);
 
-  //Tests Start (AI assistance used for quick testing)
+  //Tests Start (AI assistance may be used for quick testing)
   const net = new Network();
 
+  const netRenderer = new NetworkRenderer(net, scene);
 
   const settingsConfig = {
     rootSelector: ".settings-menu-panel",
@@ -87,19 +89,10 @@ async function Main() {
     rootSelector: ".builder-panel",
     togglerSelector: "#builder-panel-toggler",
 
-    network: net,
+    networkRenderer: netRenderer,
 
     actionButtonSelectors: {
       addLayerSelector: "#create-layer"
-    },
-
-    createLayerMenuConfig: {
-      activation: {
-        rootSelector: "#tb"//".activation-config"
-      },
-      shape: {
-        rootSelector: "#ta"//".shape-number-inputs"
-      }
     },
 
     settings: {
@@ -123,8 +116,6 @@ async function Main() {
 
   //@ts-ignore
   window.net = () => net;
-  //@ts-ignore
-  window.ws = () => ui.builderUI.layerCreationWindowsManager;
 
   const totalVertices = scene.meshes.reduce(
     (total, mesh) => total + mesh.getTotalVertices(),
@@ -145,4 +136,4 @@ async function Main() {
   window.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 
-Main().catch((err) => console.log("Ann - Caught runtime error", err));
+Main().catch((err) => console.log("[Ann] Caught runtime error", err));

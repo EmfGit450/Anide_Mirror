@@ -286,10 +286,6 @@ export class LayerCreationWindowsUI {
     //Init End
 
     //Data Init
-    floatingWindow.data = {
-      activation: "Linear",
-      shape: { f: 1, v: 1, h: 1 }
-    };
 
     //Activation Start
     const activationDropdown = new DropdownUI({
@@ -369,14 +365,6 @@ export class LayerCreationWindowsUI {
       if (next * v * h > 1000) return false;
       else {
         floatingWindow.data.shape.f = next;
-
-        gsap.to(preview.scaling, {
-          x: next,
-          ease: "circ.inOut",
-          duration: 0.1,
-          overwrite: "auto"
-        });
-
         return true;
       }
     });
@@ -386,15 +374,7 @@ export class LayerCreationWindowsUI {
 
       if (f * next * h > 1000) return false;
       else {
-        floatingWindow.data.shape.v= next;
-
-        gsap.to(preview.scaling, {
-          y: next,
-          ease: "circ.inOut",
-          duration: 0.1,
-          overwrite: "auto"
-        });
-
+        floatingWindow.data.shape.v = next;
         return true;
       }
     });
@@ -405,14 +385,6 @@ export class LayerCreationWindowsUI {
       if (f * v * next > 1000) return false;
       else {
         floatingWindow.data.shape.h = next;
-
-        gsap.to(preview.scaling, {
-          z: next,
-          ease: "circ.inOut",
-          duration: 0.1,
-          overwrite: "auto"
-        });
-
         return true;
       }
     });

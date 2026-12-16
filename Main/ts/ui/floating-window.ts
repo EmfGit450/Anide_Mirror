@@ -49,8 +49,6 @@ export class FloatingWindowUI {
 
   children: HTMLElement[];
 
-  data: any;
-
 
   onDestroyCallback: () => void;
 

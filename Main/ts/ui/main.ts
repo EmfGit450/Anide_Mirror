@@ -1,12 +1,12 @@
 import { gsap } from "gsap";
 
 
-import { Vector3, Quaternion } from "@babylonjs/core/Maths/math.vector";
+import { FloatingWindowUI } from "./floating-window";
+import { DropdownUI } from "./dropdown";
+import { NumberInputUI } from "./number-input";
 
 
-import { LayerCreationWindowsUI } from "./layer_creation_windows/layer-creation-windows";
-
-import { Network } from "../structure";
+import { NetworkRenderer, ForwardDirection } from "../network-renderer";
 
 
 interface SettingsConfig {
@@ -18,12 +18,11 @@ interface SettingsConfig {
   };
 }
 
-
 interface BuilderConfig {
   rootSelector: string;
   togglerSelector: string;
 
-  network: Network;
+  networkRenderer: NetworkRenderer;
 
   actionButtonSelectors: {
     addLayerSelector: string;
@@ -48,18 +47,15 @@ interface SettingsUI {
   };
 }
 
-
 interface BuilderUI {
   root: HTMLElement;
   toggler: HTMLButtonElement;
-
-  connectedNet: Network;
 
   actions: {
     addLayer: HTMLButtonElement;
   }
 
-  layerCreationWindowsManager: LayerCreationWindowsUI;
+  layerCreationWindow: FloatingWindowUI;
 
   settings: {
     forwardDirButtons: {
@@ -80,27 +76,21 @@ interface UIState {
   builder: {
     panelToggled: boolean;
 
+    layerCreation: {
+      activation: string;
+      shape: {
+        f: number;
+        v: number;
+        h: number;
+      };
+    }
+
     settings: {
       forwardDirection: ForwardDirection;
     };
   }
 }
 
-
-export const enum ForwardDirection {
-  PositiveX, NegativeX,
-  PositiveY, NegativeY,
-  PositiveZ, NegativeZ,
-}
-
-const DIRECTION_YAW_PITCH = [
-  { yaw: 0, pitch: 0 },
-  { yaw: Math.PI, pitch: 0 },
-  { yaw: 0, pitch: Math.PI / 2 },
-  { yaw: 0, pitch: -Math.PI / 2 },
-  { yaw: -Math.PI / 2, pitch: 0 },
-  { yaw: Math.PI / 2, pitch: 0 },
-]
 
 export class UI {
   settingsUI: SettingsUI;
@@ -123,6 +113,11 @@ export class UI {
       builder: {
         panelToggled: false,
 
+        layerCreation: {
+          activation: "Linear",
+          shape: { f: 1, v: 1, h: 1 }
+        },
+
         settings: {
           forwardDirection: ForwardDirection.PositiveX
         }
@@ -139,30 +134,85 @@ export class UI {
       }
     }
 
+    //For FloatingWindowUI's children - layer creation window
+    const activationConfig = document.createElement("div");
+    activationConfig.classList.add("activation-config");
+    activationConfig.style.userSelect = "none";
+
+    const activationLabel = document.createElement("label");
+    activationLabel.textContent = "Activation";
+    activationLabel.style.fontSize = "var(--fs-m)";
+
+    activationConfig.append(activationLabel);
+
+    const shapeConfig = document.createElement("div");
+    shapeConfig.classList.add("shape-config");
+    shapeConfig.style.userSelect = "none";
+
+    const shapeLabel = document.createElement("label");
+    shapeLabel.textContent = "Shape";
+    shapeLabel.style.fontSize = "var(--fs-m)";
+
+    const shapeNumberInputs = document.createElement("div");
+    shapeNumberInputs.classList.add("shape-number-inputs");
+    Object.assign(shapeNumberInputs.style, {
+      display: "flex",
+      gap: "0.5rem",
+      marginTop: "-0.4rem"
+    });
+
+    shapeConfig.append(shapeLabel, shapeNumberInputs);
 
     this.builderUI = {
       root: document.querySelector(builderConfig.rootSelector)!,
       toggler: document.querySelector(builderConfig.togglerSelector)!,
 
-      connectedNet: builderConfig.network,
-
       actions: {
         addLayer: document.querySelector(builderConfig.actionButtonSelectors.addLayerSelector)!
       },
 
-      layerCreationWindowsManager: new LayerCreationWindowsUI({
-        wrapperRoot: "body",
+      layerCreationWindow: new FloatingWindowUI({
+        root: "body",
 
-        maxWindows: 5,
-        //windows are absolutely positioned, their wrapper is as well, so absolute zIndex of 3 is needed
-        baseZindex: 3,
-
-        spawnStartPos: {
-          x: 86,
-          y: 84
+        children: [activationConfig, shapeConfig],
+        attrs: {
+          classlist: ["layer-creation-window"],
+          id: undefined
         },
 
-        network: builderConfig.network
+        styles: {
+          root: {
+            display: "flex",
+            flexDirection: "column",
+            gap: "1.5rem",
+
+            height: "19rem",
+
+            zIndex: 3,
+
+            pointerEvents: "auto"
+          },
+          collapsiblesWrapper: {
+            position: "relative",
+            display: "flex",
+            flexDirection: "column",
+            gap: "1.5rem",
+
+            zIndex: "1"
+          },
+          incollapsiblesWrapper: undefined
+        },
+
+        collapsedWidth: undefined, collapsedHeight: 96,
+        expandedWidth: undefined, expandedHeight: 304,
+
+        startPos: {
+          x: 86,
+          y: 84,
+        },
+
+
+        onDestroyCallback: () => {}
       }),
 
       settings: {
@@ -177,15 +227,11 @@ export class UI {
 
     gsap.set(this.settingsUI.root, { xPercent: 100, opacity: 1 });
     gsap.set(this.builderUI.root, { xPercent: -100, opacity: 1 });
-
-    this.builderUI.connectedNet.networkRoot.rotationQuaternion = Quaternion.Identity();
     //Init End
 
-    //Main UI Togglers Start
+    //Panel Togglers Start
     this.settingsUI.toggler.addEventListener("click", () => {
       this.state.settings.panelToggled = !this.state.settings.panelToggled;
-
-      console.log(this.settingsUI.root.offsetWidth)
 
       gsap.to(this.settingsUI.root, {
         xPercent: this.state.settings.panelToggled ? 0 : 100,
@@ -229,55 +275,91 @@ export class UI {
         x: this.state.builder.panelToggled ? this.builderUI.root.offsetWidth : 0
       });
     });
-    //Main UI Togglers End
+    //Panel Togglers End
 
     //Builder Start
 
     //Forward Direction Start
     const forwardDirButtons = this.builderUI.settings.forwardDirButtons;
 
-    forwardDirButtons.px.addEventListener("click", () => { this.setForwardDirection(ForwardDirection.PositiveX); });
-    forwardDirButtons.py.addEventListener("click", () => { this.setForwardDirection(ForwardDirection.PositiveY); });
-    forwardDirButtons.pz.addEventListener("click", () => { this.setForwardDirection(ForwardDirection.PositiveZ); });
-    forwardDirButtons.nx.addEventListener("click", () => { this.setForwardDirection(ForwardDirection.NegativeX); });
-    forwardDirButtons.ny.addEventListener("click", () => { this.setForwardDirection(ForwardDirection.NegativeY); });
-    forwardDirButtons.nz.addEventListener("click", () => { this.setForwardDirection(ForwardDirection.NegativeZ); });
+    forwardDirButtons.px.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.PositiveX); });
+    forwardDirButtons.py.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.PositiveY); });
+    forwardDirButtons.pz.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.PositiveZ); });
+    forwardDirButtons.nx.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.NegativeX); });
+    forwardDirButtons.ny.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.NegativeY); });
+    forwardDirButtons.nz.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.NegativeZ); });
     //Forward Direction End
 
-    //Layer Creation Windows Start
-    this.builderUI.actions.addLayer.addEventListener("click", () => {
-      this.builderUI.layerCreationWindowsManager.newWindow();
+    //Layer Creation Window Start
+
+    //Activation Start
+    const activationDropdown = new DropdownUI({
+      root: activationConfig,
+
+      stylesObject: {
+        transform: "translateY(0.3rem)"
+      },
+
+      options: [
+        "Linear", "Sigmoid", "Tanh", "Mish", "Swish",
+        "Softplus", "ReLU", "LeakyReLU", "GELU", "ELU", "Softmax"
+      ],
+      initialValueIndex: 0
     });
-    //Layer Creation Windows End
+
+    activationDropdown.setCallback(() => {
+      this.state.builder.layerCreation.activation = activationDropdown.getValue();
+    });
+    //Activation End
+
+    //Shape Start
+    const numberInputConfig = {
+      root: shapeNumberInputs,
+
+      stylesObject: { color: "#fff" },
+
+      initial: 1, min: 1, max: 1000
+    };
+
+    const forward = new NumberInputUI(numberInputConfig);
+    const vertical = new NumberInputUI(numberInputConfig);
+    const horizontal = new NumberInputUI(numberInputConfig);
+
+    forward.callbacks.beforeChange = ((next: number) => {
+      const v = vertical.getValue();
+      const h = horizontal.getValue();
+
+      if (next * v * h > 1000) return false;
+      else {
+        this.state.builder.layerCreation.shape.f = next;
+        return true;
+      }
+    });
+    vertical.callbacks.beforeChange = ((next: number) => {
+      const f = forward.getValue();
+      const h = horizontal.getValue();
+
+      if (f * next * h > 1000) return false;
+      else {
+        this.state.builder.layerCreation.shape.v = next;
+        return true;
+      }
+    });
+    horizontal.callbacks.beforeChange = ((next: number) => {
+      const f = forward.getValue();
+      const v = vertical.getValue();
+
+      if (f * v * next > 1000) return false;
+      else {
+        this.state.builder.layerCreation.shape.h = next;
+        return true;
+      }
+    });
+    //Shape End
+
+    //Layer Creation Window End
 
     //Builder End
-  }
-
-  setForwardDirection(dir: ForwardDirection) {
-    if (this.state.builder.settings.forwardDirection === dir) return;
-    if (this.forwardDirTweening) return;
-
-    const current = DIRECTION_YAW_PITCH[this.state.builder.settings.forwardDirection];
-    const target = DIRECTION_YAW_PITCH[dir];
-
-    const proxy = { yaw: current!.yaw, pitch: current!.pitch };
-
-    const tl = gsap.timeline({
-      onStart: () => { this.forwardDirTweening = true; },
-      onComplete: () => { this.forwardDirTweening = false; },
-      onUpdate: () => {
-        this.builderUI.connectedNet.networkRoot.rotationQuaternion = Quaternion.RotationAxis(Vector3.Up(), proxy.yaw).multiply(Quaternion.RotationAxis(Vector3.Forward(), proxy.pitch));
-      },
-    });
-
-    if (target!.yaw !== current!.yaw) {
-      tl.to(proxy, { yaw: target!.yaw, duration: 0.6, ease: "circ.inOut" });
-    }
-    if (target!.pitch !== current!.pitch) {
-      tl.to(proxy, { pitch: target!.pitch, duration: 0.6, ease: "circ.inOut" });
-    }
-
-    this.state.builder.settings.forwardDirection = dir;
   }
 
 }
