@@ -299,7 +299,7 @@ export class FloatingWindowUI {
     topBar.append(toggleDestroyBar);
     this.floatingWindow.append(topBar);
     this.floatingWindow.append(collapsiblesWrapper, incollapsiblesWrapper);
-
+    console.log(this.floatingWindow);
 
     if (!this.windowRoot) {
       throw new Error(`FloatingWindowUI: no element matches "${config.root}"`);
@@ -307,8 +307,29 @@ export class FloatingWindowUI {
     this.windowRoot.append(this.floatingWindow);
   }
 
+
+  tween(target: "root" | "collapsiblesWrapper" | "incollapsiblesWrapper", vars: gsap.TweenVars) {
+    let index: number = 0;
+    switch (target) {
+      case "root":
+        index = -1;
+        break;
+      case "collapsiblesWrapper":
+        index = 1;
+        break;
+      case "incollapsiblesWrapper":
+        index = 2;
+        break;
+    }
+
+    gsap.to(index == -1 ? this.floatingWindow : this.floatingWindow.children[index]!, vars);
+  }
+
+
   setOnDestroyCallback(callback: () => void) {
     this.onDestroyCallback = callback;
+
+    gsap.to()
   }
 
   private destroyDraggerTogglerRoot() {

@@ -17,7 +17,7 @@ import { Color3 } from "@babylonjs/core/Maths/math.color";
 
 import { gsap } from "gsap";
 
-import { Network, Layer, Connection } from "./network";
+import { Layer, Connection } from "./network";
 
 
 export const enum ForwardDirection {
@@ -53,7 +53,7 @@ export class NetworkRenderer {
     forwardDirTweening: false
   };
 
-  constructor(network: Network, scene: Scene) {
+  constructor(scene: Scene) {
     this.scene = scene;
 
     this.rootNode = new TransformNode("network root", this.scene);
@@ -67,9 +67,6 @@ export class NetworkRenderer {
     this.layerMaterial.specularColor = Color3.Black();
     this.layerMaterial.specularPower = 1;
     this.layerMaterial.disableLighting = false;
-
-
-    // network.on("addLayer", layer => { this.createLayerMesh(layer); })
   }
 
 

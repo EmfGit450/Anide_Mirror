@@ -1,8 +1,15 @@
+/*
+  this file is where initialization of the app is done,
+  and where the individual components of each ts file is linked
+*/
+
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { WebGPUEngine } from "@babylonjs/core/Engines/webgpuEngine";
 import { Scene } from "@babylonjs/core/scene";
 
 import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
+
+import { UtilityLayerRenderer } from "@babylonjs/core/Rendering/utilityLayerRenderer";
 
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
@@ -74,7 +81,7 @@ async function Main() {
   //Tests Start (AI assistance may be used for quick testing)
   const net = new Network();
 
-  const netRenderer = new NetworkRenderer(net, scene);
+  const netRenderer = new NetworkRenderer(scene);
 
   const settingsConfig = {
     rootSelector: ".settings-menu-panel",
@@ -90,6 +97,8 @@ async function Main() {
     togglerSelector: "#builder-panel-toggler",
 
     networkRenderer: netRenderer,
+
+    utilLayer: new UtilityLayerRenderer(scene),
 
     actionButtonSelectors: {
       addLayerSelector: "#create-layer"

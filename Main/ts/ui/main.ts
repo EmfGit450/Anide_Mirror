@@ -1,6 +1,9 @@
 import { gsap } from "gsap";
 
 
+import { UtilityLayerRenderer } from "@babylonjs/core/Rendering/utilityLayerRenderer";
+
+
 import { FloatingWindowUI } from "./floating-window";
 import { DropdownUI } from "./dropdown";
 import { NumberInputUI } from "./number-input";
@@ -23,6 +26,8 @@ interface BuilderConfig {
   togglerSelector: string;
 
   networkRenderer: NetworkRenderer;
+
+  utilLayer: UtilityLayerRenderer;
 
   actionButtonSelectors: {
     addLayerSelector: string;
@@ -55,6 +60,8 @@ interface BuilderUI {
     addLayer: HTMLButtonElement;
   }
 
+  utilLayer: UtilityLayerRenderer;
+
   layerCreationWindow: FloatingWindowUI;
 
   settings: {
@@ -77,6 +84,7 @@ interface UIState {
     panelToggled: boolean;
 
     layerCreation: {
+      toggled: boolean; //whether the window is toggled or not
       activation: string;
       shape: {
         f: number;
@@ -114,6 +122,7 @@ export class UI {
         panelToggled: false,
 
         layerCreation: {
+          toggled: false,
           activation: "Linear",
           shape: { f: 1, v: 1, h: 1 }
         },
@@ -170,6 +179,8 @@ export class UI {
       actions: {
         addLayer: document.querySelector(builderConfig.actionButtonSelectors.addLayerSelector)!
       },
+
+      utilLayer: builderConfig.utilLayer,
 
       layerCreationWindow: new FloatingWindowUI({
         root: "body",
@@ -290,6 +301,19 @@ export class UI {
     forwardDirButtons.nz.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.NegativeZ); });
     //Forward Direction End
 
+    //Create Layer Button Start
+    this.builderUI.actions.addLayer.addEventListener("click", () => {
+      console.log(this.state.builder);
+      this.state.builder.layerCreation.toggled = !this.state.builder.layerCreation.toggled;
+
+      this.builderUI.layerCreationWindow.tween("root", {
+        scale: this.state.builder.layerCreation.toggled ? 1 : 0,
+        ease: "circ.inOut",
+        duration: 0.3
+      });
+    });
+    //Create Layer Button End
+
     //Layer Creation Window Start
 
     //Activation Start
@@ -356,6 +380,10 @@ export class UI {
       }
     });
     //Shape End
+
+    //Position Start
+
+    //Position End
 
     //Layer Creation Window End
 
