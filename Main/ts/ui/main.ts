@@ -8,6 +8,8 @@ import { FloatingWindowUI } from "./floating-window";
 import { DropdownUI } from "./dropdown";
 import { NumberInputUI } from "./number-input";
 
+import { LayerPreview } from "./layer-preview";
+
 
 import { NetworkRenderer, ForwardDirection } from "../network-renderer";
 
@@ -312,13 +314,11 @@ export class UI {
         duration: 0.3
       });
 
-      const state = this.builderUI.layerCreationWindow.getState();
-      console.log(
-        "cX: ", state.clientX,
-        "\ncY: ", state.clientY,
-        "\ncX: ", state.transX,
-        "\ncY: ", state.transY
-      );
+      preview.tween("all", {
+        scaling: {
+         
+        }
+      })
     });
     //Create Layer Button End
 
@@ -391,7 +391,7 @@ export class UI {
     //Shape End
 
     //Position Start
-
+    let preview = new LayerPreview(this.builderUI.utilLayer);
     //Position End
 
     //Layer Creation Window End

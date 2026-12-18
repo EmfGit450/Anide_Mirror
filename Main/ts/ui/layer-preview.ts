@@ -6,6 +6,7 @@
 import { gsap } from "gsap";
 
 
+import { type Mesh } from "@babylonjs/core/Meshes/mesh";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateLathe } from "@babylonjs/core/Meshes/Builders/latheBuilder";
 import "@babylonjs/core/Rendering/edgesRenderer";
@@ -21,8 +22,15 @@ import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
 
 
 export class LayerPreview {
+  gizmo: AxisDragGizmo;
+
+  gizmoMesh: Mesh;
+  gizmoLatheProfile: Vector3[];
+
+  preview: Mesh;
+
   constructor(utilLayer: UtilityLayerRenderer) {
-    const gizmoLatheProfile = [
+    this.gizmoLatheProfile = [
       new Vector3(-1.4695761589768239e-18, 0, 0),
       new Vector3(-0.0026422324956413383, 0.00044893335753306006, 0),
       new Vector3(-0.004987918414869863, 0.001745348140255758, 0),
@@ -85,23 +93,23 @@ export class LayerPreview {
       new Vector3(2.449293598294707e-19, 0.10464101615137754, 0),
     ];
 
-    const gizmo = new AxisDragGizmo(new Vector3(1, 0, 0), undefined, utilLayer);
-    gizmo.updateGizmoRotationToMatchAttachedMesh = true;
+    this.gizmo = new AxisDragGizmo(new Vector3(1, 0, 0), undefined, utilLayer);
+    this.gizmo.updateGizmoRotationToMatchAttachedMesh = true;
 
-    const gizmoMesh = CreateLathe("gizmo mesh", {
-      shape: gizmoLatheProfile,
+    this.gizmoMesh = CreateLathe("gizmo mesh", {
+      shape: this.gizmoLatheProfile,
       tessellation: 24,
     }, utilLayer.utilityLayerScene);
 
-    gizmoMesh.rotationQuaternion = Quaternion.RotationAxis(
+    this.gizmoMesh.rotationQuaternion = Quaternion.RotationAxis(
       Vector3.Forward(),
       -Math.PI / 2
     );
-    gizmoMesh.bakeCurrentTransformIntoVertices();
+    this.gizmoMesh.bakeCurrentTransformIntoVertices();
 
-    gizmo.setCustomMesh(gizmoMesh);
+    this.gizmo.setCustomMesh(this.gizmoMesh);
 
-    const preview = CreateBox("layerPreview", { size: 2.5 }, utilLayer.utilityLayerScene);
+    this.preview = CreateBox("layerPreview", { size: 2.5 }, utilLayer.utilityLayerScene);
 
     const previewMat = new StandardMaterial("layerPreviewMat", utilLayer.utilityLayerScene);
     previewMat.diffuseColor = new Color3(0x2a / 255, 0x9d / 255, 0xff / 255);
@@ -109,25 +117,43 @@ export class LayerPreview {
     previewMat.emissiveColor = Color3.Black();
     previewMat.alpha = 0.8;
 
-    preview.material = previewMat;
+    this.preview.material = previewMat;
 
-    preview.enableEdgesRendering();
-    preview.edgesWidth = 10;
-    preview.edgesColor = new Color4(1, 1, 1, 1);
+    this.preview.enableEdgesRendering();
+    this.preview.edgesWidth = 10;
+    this.preview.edgesColor = new Color4(1, 1, 1, 1);
 
-    this.destroy = () => {
-      gsap.to([preview.scaling, gizmoMesh.scaling], {
-        x: 0, y: 0, z: 0,
-        ease: "circ.inOut",
-        duration: 0.3,
-        onComplete: () => {
-          gizmo.dispose();
-          gizmoMesh.dispose();
-          preview.dispose();
-        }
-      });
-    }
+    this.gizmo.attachedMesh = this.preview;
   }
 
-  destroy: () => void;
+
+  tween(target: "gizmoMesh" | "preview" | "all", vars: gsap.TweenVars) {
+    const targets = [];
+    switch (target) {
+      case "gizmoMesh":
+        targets.push(this.gizmoMesh);
+        break;
+      case "preview":
+        targets.push(this.preview);
+        break;
+      case "all":
+        targets.push(this.gizmoMesh, this.preview);
+        break;
+    }
+
+    gsap.to(targets, vars);
+  }
+
+  destroy() {
+    gsap.to([this.preview.scaling, this.gizmoMesh.scaling], {
+      x: 0, y: 0, z: 0,
+      ease: "circ.inOut",
+      duration: 0.3,
+      onComplete: () => {
+        this.gizmo.dispose();
+        this.gizmoMesh.dispose();
+        this.preview.dispose();
+      }
+    });
+  }
 }
