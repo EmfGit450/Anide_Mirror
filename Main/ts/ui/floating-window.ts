@@ -96,7 +96,8 @@ export class FloatingWindowUI {
     }
 
     this.floatingWindow.style.position = "fixed";
-    this.floatingWindow.style.transform = `translate(${this.state.transX}px, ${this.state.transY}px)`;
+    //to avoid conflicts between inline styles and gsap
+    gsap.set(this.floatingWindow, { x: this.state.transX, y: this.state.transY });
 
 
     this.state.zIndex = parseInt(this.floatingWindow.style.zIndex);
@@ -147,7 +148,6 @@ export class FloatingWindowUI {
       this.state.transX += newCX - this.state.clientX;
       this.state.transY += newCY - this.state.clientY;
 
-      //to avoid conflicts between inline styles and gsap
       gsap.set(this.floatingWindow, { x: this.state.transX, y: this.state.transY });
 
       this.state.clientX = newCX;
@@ -167,12 +167,12 @@ export class FloatingWindowUI {
     document.addEventListener("pointercancel", onup);
 
     this.draggerListenersDestroy = () => {
-      dragger.removeEventListener("pointerdown", ondown);
+      document.removeEventListener("pointerdown", ondown);
 
-      dragger.removeEventListener("pointermove", onmove);
+      document.removeEventListener("pointermove", onmove);
 
-      dragger.removeEventListener("pointerleave", onup);
-      dragger.removeEventListener("pointercancel", onup);
+      document.removeEventListener("pointerup", onup);
+      document.removeEventListener("pointercancel", onup);
     }
 
     topBar.append(dragger);
