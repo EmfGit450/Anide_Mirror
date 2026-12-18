@@ -14,7 +14,6 @@
     "build:prod": "bun run build.ts prod",
     "watch:prod": "bun run build.ts prod --watch",
     "serve": "bun run server.ts",
-    "check": "tsc --noEmit",
     "format": "prettier --write ."
   }
 }

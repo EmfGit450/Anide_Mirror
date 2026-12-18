@@ -214,7 +214,7 @@ export class UI {
           incollapsiblesWrapper: undefined
         },
 
-        collapsedWidth: undefined, collapsedHeight: 96,
+        collapsedWidth: undefined, collapsedHeight: 54,
         expandedWidth: undefined, expandedHeight: 304,
 
         startPos: {
@@ -311,10 +311,19 @@ export class UI {
         ease: "circ.inOut",
         duration: 0.3
       });
+
+      const state = this.builderUI.layerCreationWindow.getState();
+      console.log(
+        "cX: ", state.clientX,
+        "\ncY: ", state.clientY,
+        "\ncX: ", state.transX,
+        "\ncY: ", state.transY
+      );
     });
     //Create Layer Button End
 
     //Layer Creation Window Start
+    this.builderUI.layerCreationWindow.tween("root", { scale: 0, duration: 0 });
 
     //Activation Start
     const activationDropdown = new DropdownUI({

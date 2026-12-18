@@ -141,7 +141,6 @@ export class FloatingWindowUI {
         this.state.cursorMoveSet = true;
       }
 
-
       const newCX = e.clientX;
       const newCY = e.clientY;
 
@@ -149,6 +148,7 @@ export class FloatingWindowUI {
       this.state.transY += newCY - this.state.clientY;
 
       this.floatingWindow.style.transform = `translate(${this.state.transX}px, ${this.state.transY}px)`;
+      console.log(this.floatingWindow.style.transform);
 
       this.state.clientX = newCX;
       this.state.clientY = newCY;
@@ -325,11 +325,11 @@ export class FloatingWindowUI {
     gsap.to(index == -1 ? this.floatingWindow : this.floatingWindow.children[index]!, vars);
   }
 
+  getState() { return this.state; }
+
 
   setOnDestroyCallback(callback: () => void) {
     this.onDestroyCallback = callback;
-
-    gsap.to()
   }
 
   private destroyDraggerTogglerRoot() {
