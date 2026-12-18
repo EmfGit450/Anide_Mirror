@@ -147,8 +147,8 @@ export class FloatingWindowUI {
       this.state.transX += newCX - this.state.clientX;
       this.state.transY += newCY - this.state.clientY;
 
-      this.floatingWindow.style.transform = `translate(${this.state.transX}px, ${this.state.transY}px)`;
-      console.log(this.floatingWindow.style.transform);
+      //to avoid conflicts between inline styles and gsap
+      gsap.set(this.floatingWindow, { x: this.state.transX, y: this.state.transY });
 
       this.state.clientX = newCX;
       this.state.clientY = newCY;
