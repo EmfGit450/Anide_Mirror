@@ -167,8 +167,10 @@ export class LayerCreationWindowUI {
       gsap.to(confirm, {
         x: this.state.collapsed ? 72 : 0,
         y: this.state.collapsed ? -256 : 0,
-        duration: 0.05
+        duration: 0.4
       });
+
+      console.log(confirm.style.cssText);
 
       gsap.to(toggler, {
         x: this.state.collapsed ? -36 : 0,
