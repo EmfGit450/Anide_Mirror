@@ -37,8 +37,8 @@ export class NumberInputUI {
     this.max = config.max ?? Infinity;
 
     this.callbacks = {
-      holdStart: () => {},
-      //@ts-ignore
+      holdStart: () => { },
+      //@ts-ignore (ignore unused var "next")
       beforeChange: (next: number) => true,
       holdEnd: () => {}
     }

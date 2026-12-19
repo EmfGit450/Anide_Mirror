@@ -76,7 +76,8 @@ async function Main() {
 
   new HemisphericLight("light", new Vector3(0, 80, 0), scene);
 
-  createCamera(canvas, scene);
+  //@ts-ignore (setting window.cam, debug only)
+  window.cam = createCamera(canvas, scene);
 
   //Tests Start (AI assistance may be used for quick testing)
   const net = new Network();
@@ -123,21 +124,18 @@ async function Main() {
   let renderingPaused = false;
   engine.runRenderLoop(() => { if (!renderingPaused) scene.render(); });
 
-  //@ts-ignore
-  window.net = () => net;
-
-  const totalVertices = scene.meshes.reduce(
-    (total, mesh) => total + mesh.getTotalVertices(),
-    0
-  );
-
-  console.log(totalVertices);
+  //@ts-ignore (setting window.net, debug only)
+  window.net = net;
 
   //Debugger End
 
   window.addEventListener("resize", () => {
     engine?.resize();
     renderingPaused = getComputedStyle(document.querySelector(".small-screen-error")!).display === "flex";
+  });
+
+  window.addEventListener("beforeunload", () => {
+    engine?.dispose();
   });
 
   window.addEventListener("dblclick", () => { document.documentElement.requestFullscreen(); });

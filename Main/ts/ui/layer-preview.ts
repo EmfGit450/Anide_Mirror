@@ -29,22 +29,24 @@ export class LayerPreview {
 
   preview: Mesh;
 
+
+  toggled: boolean = false;
+
+
   constructor(utilLayer: UtilityLayerRenderer) {
     this.gizmoLatheProfile = [
-      new Vector3(-1.4695761589768239e-18, 0, 0),
-      new Vector3(-0.0026422324956413383, 0.00044893335753306006, 0),
-      new Vector3(-0.004987918414869863, 0.001745348140255758, 0),
-      new Vector3(-0.006773793593826274, 0.0037437433878773087, 0),
-      new Vector3(-0.007799423297454589, 0.006219832528349486, 0),
-      new Vector3(-0.007949697679145941, 0.008895715808826468, 0),
-      new Vector3(-0.007207750943219353, 0.011471069912940467, 0),
-      new Vector3(-0.00565685424949238, 0.013656854249492381, 0),
-      new Vector3(-0.003471069912940468, 0.015207750943219352, 0),
-      new Vector3(-0.0008957158088264607, 0.015949697679145943, 0),
-      new Vector3(0.0017801674716505156, 0.01579942329745459, 0),
-      new Vector3(0.004256256612122692, 0.014773793593826275, 0),
-      new Vector3(0.0062546518597442384, 0.01298791841486987, 0),
-      new Vector3(0.007551066642466942, 0.010642232495641337, 0),
+      new Vector3(0, 0, 0),
+      new Vector3(0.001044209537760413, 0.0000684411090095168, 0),
+      new Vector3(0.002070552360820166, 0.0002725933896874536, 0),
+      new Vector3(0.0030614674589207184, 0.0006089637399097064, 0),
+      new Vector3(0.004, 0.0010717967697244912, 0),
+      new Vector3(0.004870091432069766, 0.0016531732776701184, 0),
+      new Vector3(0.005656854249492381, 0.0023431457505076194, 0),
+      new Vector3(0.006346826722329882, 0.0031299085679302344, 0),
+      new Vector3(0.006928203230275509, 0.004, 0),
+      new Vector3(0.007391036260090294, 0.004938532541079282, 0),
+      new Vector3(0.007727406610312546, 0.005929447639179835, 0),
+      new Vector3(0.007931558890990483, 0.006955790462239587, 0),
       new Vector3(0.008, 0.008, 0),
       new Vector3(0.008, 0.064, 0),
       new Vector3(0.008025151160427029, 0.06444785790441324, 0),
@@ -107,53 +109,78 @@ export class LayerPreview {
     );
     this.gizmoMesh.bakeCurrentTransformIntoVertices();
 
+    const gizmoMat = new StandardMaterial("gizmo mat", utilLayer.utilityLayerScene);
+    gizmoMat.diffuseColor = Color3.White();
+    gizmoMat.alpha = 0;
+
+    this.gizmoMesh.material = gizmoMat;
+
     this.gizmo.setCustomMesh(this.gizmoMesh);
 
-    this.preview = CreateBox("layerPreview", { size: 2.5 }, utilLayer.utilityLayerScene);
+    this.preview = CreateBox("layer preview", { size: 2.5 }, utilLayer.utilityLayerScene);
 
-    const previewMat = new StandardMaterial("layerPreviewMat", utilLayer.utilityLayerScene);
+    const previewMat = new StandardMaterial("layer preview mat", utilLayer.utilityLayerScene);
     previewMat.diffuseColor = new Color3(0x2a / 255, 0x9d / 255, 0xff / 255);
     previewMat.specularColor = Color3.Black();
     previewMat.emissiveColor = Color3.Black();
-    previewMat.alpha = 0.8;
+    previewMat.alpha = 0;
 
     this.preview.material = previewMat;
 
     this.preview.enableEdgesRendering();
     this.preview.edgesWidth = 10;
-    this.preview.edgesColor = new Color4(1, 1, 1, 1);
+    this.preview.edgesColor = new Color4(1, 1, 1, 0);
 
     this.gizmo.attachedMesh = this.preview;
   }
 
 
-  tween(target: "gizmoMesh" | "preview" | "all", vars: gsap.TweenVars) {
-    const targets = [];
-    switch (target) {
-      case "gizmoMesh":
-        targets.push(this.gizmoMesh);
-        break;
-      case "preview":
-        targets.push(this.preview);
-        break;
-      case "all":
-        targets.push(this.gizmoMesh, this.preview);
-        break;
-    }
+  toggle() {
+    this.toggled = !this.toggled;
 
-    gsap.to(targets, vars);
+    gsap.to(this.preview.edgesColor, {
+      a: this.toggled ? 1 : 0,
+      ease: "circ.inOut",
+      duration: 0.23,
+      overwrite: "auto"
+    });
+    gsap.to(this.gizmoMesh.material, {
+      alpha: this.toggled ? 1 : 0,
+      ease: "circ.inOut",
+      duration: 0.3,
+      overwrite: "auto"
+    });
+    gsap.to(this.preview.material, {
+      alpha: this.toggled ? 0.8 : 0,
+      ease: "circ.inOut",
+      duration: 0.3,
+      overwrite: "auto"
+    });
+  }
+
+  tweenShape(x: number, y: number, z: number) {
+    gsap.to(this.preview.scaling, {
+      x, y, z,
+      ease: "circ.inOut",
+      duration: 0.1,
+      overwrite: "auto"
+    });
   }
 
   destroy() {
-    gsap.to([this.preview.scaling, this.gizmoMesh.scaling], {
-      x: 0, y: 0, z: 0,
-      ease: "circ.inOut",
-      duration: 0.3,
-      onComplete: () => {
+    if (this.toggled) {
+      this.toggle();
+      window.setTimeout(() => {
         this.gizmo.dispose();
         this.gizmoMesh.dispose();
         this.preview.dispose();
-      }
-    });
+      }, 300);
+
+      return;
+    }
+
+    this.gizmo.dispose();
+    this.gizmoMesh.dispose();
+    this.preview.dispose();
   }
 }

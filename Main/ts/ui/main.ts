@@ -305,7 +305,6 @@ export class UI {
 
     //Create Layer Button Start
     this.builderUI.actions.addLayer.addEventListener("click", () => {
-      console.log(this.state.builder);
       this.state.builder.layerCreation.toggled = !this.state.builder.layerCreation.toggled;
 
       this.builderUI.layerCreationWindow.tween("root", {
@@ -314,11 +313,7 @@ export class UI {
         duration: 0.3
       });
 
-      preview.tween("all", {
-        scaling: {
-         
-        }
-      })
+      preview.toggle();
     });
     //Create Layer Button End
 

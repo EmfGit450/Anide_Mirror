@@ -299,7 +299,6 @@ export class FloatingWindowUI {
     topBar.append(toggleDestroyBar);
     this.floatingWindow.append(topBar);
     this.floatingWindow.append(collapsiblesWrapper, incollapsiblesWrapper);
-    console.log(this.floatingWindow);
 
     if (!this.windowRoot) {
       throw new Error(`FloatingWindowUI: no element matches "${config.root}"`);
@@ -314,9 +313,11 @@ export class FloatingWindowUI {
       case "root":
         index = -1;
         break;
+
       case "collapsiblesWrapper":
         index = 1;
         break;
+
       case "incollapsiblesWrapper":
         index = 2;
         break;
