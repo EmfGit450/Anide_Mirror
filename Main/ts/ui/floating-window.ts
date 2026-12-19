@@ -115,6 +115,7 @@ export class FloatingWindowUI {
 
     //Dragging Start
     const dragger = document.createElement("button");
+    dragger.classList.add("floating-window-dragger");
     dragger.innerHTML = `
       <svg viewBox="0 0 24 24" stroke="#000" stroke-width="1.5" stroke-linecap="round">
         <path d="M 2 12 L 22 12 M 12 2 L 12 22 M 2 12 L 5 15 M 2 12 L 5 9 M 22 12 L 19 15 M 22 12 L 19 9 M 12 2 L 15 5 M 12 2 L 9 5 M 12 22 L 9 19 M 12 22 L 15 19"/>
@@ -167,7 +168,7 @@ export class FloatingWindowUI {
     document.addEventListener("pointercancel", onup);
 
     this.draggerListenersDestroy = () => {
-      document.removeEventListener("pointerdown", ondown);
+      document.removeEventListener("pointerdown", ondown, { capture: true });
 
       document.removeEventListener("pointermove", onmove);
 
@@ -188,6 +189,7 @@ export class FloatingWindowUI {
 
     //Expand/Collapse Start
     const toggler = document.createElement("button");
+    toggler.classList.add("floating-window-toggler");
     toggler.innerHTML = `
       <svg viewBox="0 0 32 32">
         <g transform-origin="center" transform="scale(0.7)">
@@ -267,7 +269,7 @@ export class FloatingWindowUI {
 
     //Destroy Start
     const destroyer = document.createElement("button");
-
+    destroyer.classList.add("floating-window-destroyer");
     destroyer.innerHTML = `
       <svg viewBox="0 0 32 32">
         <g transform-origin="center" transform="scale(0.6)" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
@@ -325,8 +327,6 @@ export class FloatingWindowUI {
 
     gsap.to(index == -1 ? this.floatingWindow : this.floatingWindow.children[index]!, vars);
   }
-
-  getState() { return this.state; }
 
 
   setOnDestroyCallback(callback: () => void) {

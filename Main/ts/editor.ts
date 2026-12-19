@@ -99,6 +99,7 @@ async function Main() {
 
     networkRenderer: netRenderer,
 
+    scene,
     utilLayer: new UtilityLayerRenderer(scene),
 
     actionButtonSelectors: {
@@ -118,7 +119,7 @@ async function Main() {
 
   new DebuggerUI({ rootSelector: ".debugger", bjsEngine: engine });
 
-  const ui = new UI(settingsConfig, builderConfig);
+  new UI(settingsConfig, builderConfig);
   //Tests End
 
   let renderingPaused = false;

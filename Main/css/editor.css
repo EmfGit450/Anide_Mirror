@@ -99,8 +99,11 @@ button {
   width: 3.6rem;
   height: 3.3rem;
   background: radial-gradient(ellipse, #f7f7f7, #dddddd);
-  box-shadow: var(--boxglow-subtle-light)/*0 0 1rem #dcdcdc33*/;
+  box-shadow: var(--boxglow-subtle-light);
+
+  will-change: transform;
 }
+
 button svg {
   width: 2rem;
   height: 2rem;

@@ -1,12 +1,11 @@
 import { gsap } from "gsap";
 
 
+import { type Scene } from "@babylonjs/core/scene";
 import { UtilityLayerRenderer } from "@babylonjs/core/Rendering/utilityLayerRenderer";
 
 
-import { FloatingWindowUI } from "./floating-window";
-import { DropdownUI } from "./dropdown";
-import { NumberInputUI } from "./number-input";
+import { LayerCreationWindowUI } from "./layer-creation-window";
 
 import { LayerPreview } from "./layer-preview";
 
@@ -29,6 +28,7 @@ interface BuilderConfig {
 
   networkRenderer: NetworkRenderer;
 
+  scene: Scene;
   utilLayer: UtilityLayerRenderer;
 
   actionButtonSelectors: {
@@ -62,9 +62,8 @@ interface BuilderUI {
     addLayer: HTMLButtonElement;
   }
 
-  utilLayer: UtilityLayerRenderer;
-
-  layerCreationWindow: FloatingWindowUI;
+  layerCreationWindow: LayerCreationWindowUI;
+  layerPreview: LayerPreview;
 
   settings: {
     forwardDirButtons: {
@@ -86,7 +85,7 @@ interface UIState {
     panelToggled: boolean;
 
     layerCreation: {
-      toggled: boolean; //whether the window is toggled or not
+      toggled: boolean; //whether the window and preview is toggled or not
       activation: string;
       shape: {
         f: number;
@@ -146,33 +145,7 @@ export class UI {
     }
 
     //For FloatingWindowUI's children - layer creation window
-    const activationConfig = document.createElement("div");
-    activationConfig.classList.add("activation-config");
-    activationConfig.style.userSelect = "none";
 
-    const activationLabel = document.createElement("label");
-    activationLabel.textContent = "Activation";
-    activationLabel.style.fontSize = "var(--fs-m)";
-
-    activationConfig.append(activationLabel);
-
-    const shapeConfig = document.createElement("div");
-    shapeConfig.classList.add("shape-config");
-    shapeConfig.style.userSelect = "none";
-
-    const shapeLabel = document.createElement("label");
-    shapeLabel.textContent = "Shape";
-    shapeLabel.style.fontSize = "var(--fs-m)";
-
-    const shapeNumberInputs = document.createElement("div");
-    shapeNumberInputs.classList.add("shape-number-inputs");
-    Object.assign(shapeNumberInputs.style, {
-      display: "flex",
-      gap: "0.5rem",
-      marginTop: "-0.4rem"
-    });
-
-    shapeConfig.append(shapeLabel, shapeNumberInputs);
 
     this.builderUI = {
       root: document.querySelector(builderConfig.rootSelector)!,
@@ -182,51 +155,10 @@ export class UI {
         addLayer: document.querySelector(builderConfig.actionButtonSelectors.addLayerSelector)!
       },
 
-      utilLayer: builderConfig.utilLayer,
-
-      layerCreationWindow: new FloatingWindowUI({
-        root: "body",
-
-        children: [activationConfig, shapeConfig],
-        attrs: {
-          classlist: ["layer-creation-window"],
-          id: undefined
-        },
-
-        styles: {
-          root: {
-            display: "flex",
-            flexDirection: "column",
-            gap: "1.5rem",
-
-            height: "19rem",
-
-            zIndex: 3,
-
-            pointerEvents: "auto"
-          },
-          collapsiblesWrapper: {
-            position: "relative",
-            display: "flex",
-            flexDirection: "column",
-            gap: "1.5rem",
-
-            zIndex: "1"
-          },
-          incollapsiblesWrapper: undefined
-        },
-
-        collapsedWidth: undefined, collapsedHeight: 54,
-        expandedWidth: undefined, expandedHeight: 304,
-
-        startPos: {
-          x: 86,
-          y: 84,
-        },
-
-
-        onDestroyCallback: () => {}
+      layerCreationWindow: new LayerCreationWindowUI({
+        startPos: { x: 86, y: 84 }
       }),
+      layerPreview: new LayerPreview(builderConfig.scene, builderConfig.utilLayer),
 
       settings: {
         forwardDirButtons: {
@@ -313,7 +245,7 @@ export class UI {
         duration: 0.3
       });
 
-      preview.toggle();
+      this.builderUI.layerPreview.toggle();
     });
     //Create Layer Button End
 
@@ -321,72 +253,48 @@ export class UI {
     this.builderUI.layerCreationWindow.tween("root", { scale: 0, duration: 0 });
 
     //Activation Start
-    const activationDropdown = new DropdownUI({
-      root: activationConfig,
 
-      stylesObject: {
-        transform: "translateY(0.3rem)"
-      },
-
-      options: [
-        "Linear", "Sigmoid", "Tanh", "Mish", "Swish",
-        "Softplus", "ReLU", "LeakyReLU", "GELU", "ELU", "Softmax"
-      ],
-      initialValueIndex: 0
-    });
-
-    activationDropdown.setCallback(() => {
-      this.state.builder.layerCreation.activation = activationDropdown.getValue();
-    });
     //Activation End
 
     //Shape Start
-    const numberInputConfig = {
-      root: shapeNumberInputs,
 
-      stylesObject: { color: "#fff" },
+    // forward.callbacks.beforeChange = ((next: number) => {
+    //   const v = vertical.getValue();
+    //   const h = horizontal.getValue();
 
-      initial: 1, min: 1, max: 1000
-    };
+    //   if (next * v * h > 1000) return false;
 
-    const forward = new NumberInputUI(numberInputConfig);
-    const vertical = new NumberInputUI(numberInputConfig);
-    const horizontal = new NumberInputUI(numberInputConfig);
+    //   this.state.builder.layerCreation.shape.f = next;
+    //   this.builderUI.layerPreview.tweenShape(next, v, h);
 
-    forward.callbacks.beforeChange = ((next: number) => {
-      const v = vertical.getValue();
-      const h = horizontal.getValue();
+    //   return true;
+    // });
+    // vertical.callbacks.beforeChange = ((next: number) => {
+    //   const f = forward.getValue();
+    //   const h = horizontal.getValue();
 
-      if (next * v * h > 1000) return false;
-      else {
-        this.state.builder.layerCreation.shape.f = next;
-        return true;
-      }
-    });
-    vertical.callbacks.beforeChange = ((next: number) => {
-      const f = forward.getValue();
-      const h = horizontal.getValue();
+    //   if (f * next * h > 1000) return false;
 
-      if (f * next * h > 1000) return false;
-      else {
-        this.state.builder.layerCreation.shape.v = next;
-        return true;
-      }
-    });
-    horizontal.callbacks.beforeChange = ((next: number) => {
-      const f = forward.getValue();
-      const v = vertical.getValue();
+    //   this.state.builder.layerCreation.shape.v = next;
+    //   this.builderUI.layerPreview.tweenShape(f, next, h);
 
-      if (f * v * next > 1000) return false;
-      else {
-        this.state.builder.layerCreation.shape.h = next;
-        return true;
-      }
-    });
+    //   return true;
+    // });
+    // horizontal.callbacks.beforeChange = ((next: number) => {
+    //   const f = forward.getValue();
+    //   const v = vertical.getValue();
+
+    //   if (f * v * next > 1000) return false;
+
+    //   this.state.builder.layerCreation.shape.h = next;
+    //   this.builderUI.layerPreview.tweenShape(f, v, next);
+
+    //   return true;
+    // });
     //Shape End
 
     //Position Start
-    let preview = new LayerPreview(this.builderUI.utilLayer);
+    this.builderUI.layerPreview
     //Position End
 
     //Layer Creation Window End

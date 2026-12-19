@@ -15,7 +15,7 @@ async function build() {
       target: "browser",
       format: "esm",
       sourcemap: "external",
-      minify: isProd
+      minify: isProd,
     });
 
     if (!result.success) {

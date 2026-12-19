@@ -108,7 +108,7 @@ export class NumberInputUI {
     };
 
     const scheduleNextIncrement = (delay: number) => {
-      this.incrementIntervalId = setTimeout(() => {
+      this.incrementIntervalId = window.setTimeout(() => {
         if (!incrementOnce()) {
           stopIncrementing();
           return;
@@ -163,7 +163,7 @@ export class NumberInputUI {
     };
 
     const scheduleNextDecrement = (delay: number) => {
-      this.decrementIntervalId = setTimeout(() => {
+      this.decrementIntervalId = window.setTimeout(() => {
         if (!decrementOnce()) {
           stopDecrementing();
           return;

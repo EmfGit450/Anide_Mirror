@@ -121,3 +121,15 @@
   cursor: pointer;
 }
 /*End*/
+
+/*Layer Creation Window*/
+.layer-creation-window button {
+  scale: 1;
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+.layer-creation-window button:active:not(.floating-window-dragger) {
+  scale: 1.4;
+}
+/*End*/

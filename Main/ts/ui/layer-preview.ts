@@ -6,6 +6,8 @@
 import { gsap } from "gsap";
 
 
+import { type Scene } from "@babylonjs/core/scene";
+
 import { type Mesh } from "@babylonjs/core/Meshes/mesh";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateLathe } from "@babylonjs/core/Meshes/Builders/latheBuilder";
@@ -33,7 +35,7 @@ export class LayerPreview {
   toggled: boolean = false;
 
 
-  constructor(utilLayer: UtilityLayerRenderer) {
+  constructor(previewScene: Scene, utilLayer: UtilityLayerRenderer) {
     this.gizmoLatheProfile = [
       new Vector3(0, 0, 0),
       new Vector3(0.001044209537760413, 0.0000684411090095168, 0),
@@ -117,9 +119,9 @@ export class LayerPreview {
 
     this.gizmo.setCustomMesh(this.gizmoMesh);
 
-    this.preview = CreateBox("layer preview", { size: 2.5 }, utilLayer.utilityLayerScene);
+      this.preview = CreateBox("layer preview", { size: 2.5 }, previewScene);
 
-    const previewMat = new StandardMaterial("layer preview mat", utilLayer.utilityLayerScene);
+      const previewMat = new StandardMaterial("layer preview mat", previewScene);
     previewMat.diffuseColor = new Color3(0x2a / 255, 0x9d / 255, 0xff / 255);
     previewMat.specularColor = Color3.Black();
     previewMat.emissiveColor = Color3.Black();
@@ -153,7 +155,7 @@ export class LayerPreview {
     gsap.to(this.preview.material, {
       alpha: this.toggled ? 0.8 : 0,
       ease: "circ.inOut",
-      duration: 0.3,
+      duration: 0.2,
       overwrite: "auto"
     });
   }
