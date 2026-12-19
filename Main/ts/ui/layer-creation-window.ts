@@ -66,8 +66,7 @@ export class LayerCreationWindowUI {
     const topBar = document.createElement("div");
     topBar.classList.add("topBar", "floating-window-no-collapse");
     Object.assign(topBar.style, {
-      display: "flex",
-      justifyContent: "space-between"
+      display: "flex"
     });
 
     //Dragging Start
@@ -140,6 +139,7 @@ export class LayerCreationWindowUI {
         </g>
       </svg>
     `;
+    toggler.style.marginLeft = "124.4px";
     toggler.style.cursor = "pointer";
 
     const togglerChevrons = Array.from(toggler.children[0]!.children[0]!.children);
@@ -150,7 +150,7 @@ export class LayerCreationWindowUI {
 
       gsap.to(this.floatingWindow, {
         width: this.state.collapsed ? 128 : 208,
-        height: this.state.collapsed ? 54 : 308.8,
+        height: this.state.collapsed ? 56.4 : 308.8,
         duration: 0.3,
         ease: "circ.inOut",
         overwrite: "auto"
@@ -165,16 +165,15 @@ export class LayerCreationWindowUI {
       });
 
       gsap.to(confirm, {
-        x: this.state.collapsed ? 72 : 0,
-        y: this.state.collapsed ? -256 : 0,
+        left: this.state.collapsed ? "85px" : "0.8rem",
         duration: 0.4
       });
 
       console.log(confirm.style.cssText);
 
       gsap.to(toggler, {
-        x: this.state.collapsed ? -36 : 0,
-        duration: 0.05
+        marginLeft: this.state.collapsed ? "5px" : "124.4px",
+        duration: 0.3
       });
 
       gsap.to(togglerChevrons, {
@@ -269,6 +268,10 @@ export class LayerCreationWindowUI {
     `;
 
     Object.assign(confirm.style, {
+      position: "absolute",
+      left: "0.8rem",
+      bottom: "0.8rem",
+
       background: "radial-gradient(circle, #11aa11, #00ff00)",
 
       cursor: "pointer"
