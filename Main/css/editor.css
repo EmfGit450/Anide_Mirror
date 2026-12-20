@@ -15,6 +15,11 @@
   --fs-s: 20px;  /*Small*/
   --fs-xs: 16px; /*Extra Small*/
   /*End*/
+
+  /*Buttons*/
+  --btn-active-scale: 1.4;
+  --btn-icon-size: 2rem;
+  /*End*/
 }
 
 * {
@@ -82,37 +87,76 @@ body {
 }
 /*End*/
 
-/* Primary Button Styling*/
-button {
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
+/*Primary Button Styling*/
+button.btn {
+  position: relative;
 
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  padding: 0;
   border: 0;
-  border-radius: 1.5rem;
+  background: none;
+  box-shadow: none;
 
-  transition: 0.3s ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+
   width: 3.6rem;
   height: 3.3rem;
+
+  transform: none;
+  scale: none;
+  transition: none;
+  will-change: auto;
+}
+
+button.btn:active {
+  transform: none;
+  scale: none;
+}
+
+button.btn > .btn-visual {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+
+  width: calc(100% * var(--btn-active-scale));
+  height: calc(100% * var(--btn-active-scale));
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   background: radial-gradient(ellipse, #f7f7f7, #dddddd);
   box-shadow: var(--boxglow-subtle-light);
+  border-radius: 1.5rem;
 
+  transform: translate(-50%, -50%) scale(calc(1 / var(--btn-active-scale)));
+  transform-origin: 50% 50%;
+
+  pointer-events: none;
+  backface-visibility: hidden;
   will-change: transform;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-button svg {
-  width: 2rem;
-  height: 2rem;
+button.btn:active > .btn-visual {
+  transform: translate(-50%, -50%) scale(1);
 }
 
-button:active {
-  transition: 0.5s;
-  box-shadow: 0 0 1rem #dcdcdc55;
-  transform: scale(1.4);
+button.btn > .btn-visual > .btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+
+button.btn > .btn-visual svg {
+  display: block;
+  width: calc(var(--btn-icon-size) * var(--btn-active-scale));
+  height: calc(var(--btn-icon-size) * var(--btn-active-scale));
+  shape-rendering: geometricPrecision;
 }
 /*End*/
 

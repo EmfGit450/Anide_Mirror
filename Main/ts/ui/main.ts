@@ -10,6 +10,8 @@ import { type Scene } from "@babylonjs/core/scene";
 import { UtilityLayerRenderer } from "@babylonjs/core/Rendering/utilityLayerRenderer";
 
 
+import { createButton } from "./button";
+
 import { LayerCreationWindowUI } from "./layer-creation-window";
 
 import { LayerPreview } from "./layer-preview";
@@ -19,12 +21,11 @@ import { NetworkRenderer, ForwardDirection } from "../network-renderer";
 
 
 interface SettingsConfig {
-  rootSelector: string;
-  togglerSelector: string;
+  toggler: HTMLButtonElement | string;
 }
 
 interface BuilderConfig {
-  togglerSelector: string;
+  toggler: HTMLButtonElement | string;
 
   networkRenderer: NetworkRenderer;
 
@@ -124,8 +125,10 @@ export class UI {
 
 
     this.settingsUI = {
-      root: document.querySelector(settingsConfig.rootSelector)!,
-      toggler: document.querySelector(settingsConfig.togglerSelector)!,
+      root: document.querySelector(".settings-menu-panel")!,
+      toggler: typeof settingsConfig.toggler == "string"
+        ? document.querySelector(settingsConfig.toggler)!
+        : settingsConfig.toggler,
 
       settings: {
         themeToggle: document.createElement("button") //need functionality later
@@ -137,10 +140,35 @@ export class UI {
 
     this.builderUI = {
       root: document.querySelector(".builder-panel")!,
-      toggler: document.querySelector(builderConfig.togglerSelector)!,
+      toggler: typeof builderConfig.toggler == "string"
+        ? document.querySelector(builderConfig.toggler)!
+        : builderConfig.toggler,
 
       actions: {
-        addLayer: document.createElement("button")
+        addLayer: createButton(`
+          <svg viewBox="0 0 32 32">
+            <path
+              d="M 5 5 A 2.5 2.5 0 1 0 0 5 A 2.5 2.5 0 1 0 5 5
+                 M 10.5 4 A 2.5 2.5 0 1 0 5.5 4 A 2.5 2.5 0 1 0 10.5 4
+                 M 16 3 A 2.5 2.5 0 1 0 11 3 A 2.5 2.5 0 1 0 16 3
+                 M 21.5 2 A 2.5 2.5 0 1 0 16.5 2 A 2.5 2.5 0 1 0 21.5 2
+                 M 5 10.5 A 2.5 2.5 0 1 0 0 10.5 A 2.5 2.5 0 1 0 5 10.5
+                 M 10.5 9.5 A 2.5 2.5 0 1 0 5.5 9.5 A 2.5 2.5 0 1 0 10.5 9.5
+                 M 16 8.5 A 2.5 2.5 0 1 0 11 8.5 A 2.5 2.5 0 1 0 16 8.5
+                 M 21.5 7.5 A 2.5 2.5 0 1 0 16.5 7.5 A 2.5 2.5 0 1 0 21.5 7.5
+                 M 5 16 A 2.5 2.5 0 1 0 0 16 A 2.5 2.5 0 1 0 5 16
+                 M 10.5 15 A 2.5 2.5 0 1 0 5.5 15 A 2.5 2.5 0 1 0 10.5 15
+                 M 16 14 A 2.5 2.5 0 1 0 11 14 A 2.5 2.5 0 1 0 16 14
+                 M 21.5 13 A 2.5 2.5 0 1 0 16.5 13 A 2.5 2.5 0 1 0 21.5 13
+                 M 5 21.5 A 2.5 2.5 0 1 0 0 21.5 A 2.5 2.5 0 1 0 5 21.5
+                 M 10.5 20.5 A 2.5 2.5 0 1 0 5.5 20.5 A 2.5 2.5 0 1 0 10.5 20.5
+                 M 16 19.5 A 2.5 2.5 0 1 0 11 19.5 A 2.5 2.5 0 1 0 16 19.5
+                 M 21.5 18.5 A 2.5 2.5 0 1 0 16.5 18.5 A 2.5 2.5 0 1 0 21.5 18.5"
+              transform-origin="center"
+              transform="translate(6.5, 6) scale(1.25)"
+            />
+          </svg>
+        `).button
       },
 
       layerCreationWindow: new LayerCreationWindowUI({
@@ -152,9 +180,9 @@ export class UI {
 
       settings: {
         forwardDirButtons: {
-          px: document.createElement("button"), nx: document.createElement("button"),
-          py: document.createElement("button"), ny: document.createElement("button"),
-          pz: document.createElement("button"), nz: document.createElement("button")
+          px: createButton("").button, nx: createButton("").button,
+          py: createButton("").button, ny: createButton("").button,
+          pz: createButton("").button, nz: createButton("").button
         }
       }
     }
@@ -262,10 +290,10 @@ export class UI {
       }
 
       if (i < 3) {
-        forwardDirButtons[i]!.innerHTML = plusSVGString;
+        forwardDirButtons[i]!.querySelector(".btn-icon")!.innerHTML = plusSVGString;
       }
       else {
-        forwardDirButtons[i]!.innerHTML = minusSVGString;
+        forwardDirButtons[i]!.querySelector(".btn-icon")!.innerHTML = minusSVGString;
       }
 
       document.querySelector(".forward-dir-options")!.append(forwardDirButtons[i]!);
@@ -283,31 +311,6 @@ export class UI {
     //Forward Direction End
 
     //Create Layer Button Start
-    this.builderUI.actions.addLayer.innerHTML = `
-      <svg viewBox="0 0 32 32">
-        <path
-          d="M 5 5 A 2.5 2.5 0 1 0 0 5 A 2.5 2.5 0 1 0 5 5
-             M 10.5 4 A 2.5 2.5 0 1 0 5.5 4 A 2.5 2.5 0 1 0 10.5 4
-             M 16 3 A 2.5 2.5 0 1 0 11 3 A 2.5 2.5 0 1 0 16 3
-             M 21.5 2 A 2.5 2.5 0 1 0 16.5 2 A 2.5 2.5 0 1 0 21.5 2
-             M 5 10.5 A 2.5 2.5 0 1 0 0 10.5 A 2.5 2.5 0 1 0 5 10.5
-             M 10.5 9.5 A 2.5 2.5 0 1 0 5.5 9.5 A 2.5 2.5 0 1 0 10.5 9.5
-             M 16 8.5 A 2.5 2.5 0 1 0 11 8.5 A 2.5 2.5 0 1 0 16 8.5
-             M 21.5 7.5 A 2.5 2.5 0 1 0 16.5 7.5 A 2.5 2.5 0 1 0 21.5 7.5
-             M 5 16 A 2.5 2.5 0 1 0 0 16 A 2.5 2.5 0 1 0 5 16
-             M 10.5 15 A 2.5 2.5 0 1 0 5.5 15 A 2.5 2.5 0 1 0 10.5 15
-             M 16 14 A 2.5 2.5 0 1 0 11 14 A 2.5 2.5 0 1 0 16 14
-             M 21.5 13 A 2.5 2.5 0 1 0 16.5 13 A 2.5 2.5 0 1 0 21.5 13
-             M 5 21.5 A 2.5 2.5 0 1 0 0 21.5 A 2.5 2.5 0 1 0 5 21.5
-             M 10.5 20.5 A 2.5 2.5 0 1 0 5.5 20.5 A 2.5 2.5 0 1 0 10.5 20.5
-             M 16 19.5 A 2.5 2.5 0 1 0 11 19.5 A 2.5 2.5 0 1 0 16 19.5
-             M 21.5 18.5 A 2.5 2.5 0 1 0 16.5 18.5 A 2.5 2.5 0 1 0 21.5 18.5"
-          transform-origin="center"
-          transform="translate(6.5, 6) scale(1.25)"
-        />
-      </svg>
-    `;
-
     document.querySelector(".editor-menu")!.append(this.builderUI.actions.addLayer);
 
     this.builderUI.actions.addLayer.addEventListener("click", () => {

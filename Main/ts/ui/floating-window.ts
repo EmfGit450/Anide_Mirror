@@ -207,7 +207,7 @@ export class FloatingWindowUI {
     `;
     toggler.style.cursor = "pointer";
 
-    const togglerChevrons = Array.from(toggler.children[0]!.children[0]!.children);
+    const togglerChevrons = Array.from(toggler.querySelectorAll("g > path")!);
     gsap.set(togglerChevrons, { transformOrigin: "50% 50%" });
 
     const collapsibleElements: HTMLElement[] = [];

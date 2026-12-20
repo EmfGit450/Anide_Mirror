@@ -162,7 +162,7 @@ export class LayerCreationWindowUI {
     toggler.style.marginLeft = "124.4px";
     toggler.style.cursor = "pointer";
 
-    const togglerChevrons = Array.from(toggler.children[0]!.children[0]!.children);
+    const togglerChevrons = Array.from(toggler.querySelectorAll("g > path")!);
     gsap.set(togglerChevrons, { transformOrigin: "50% 50%" });
 
     const ontoggle = () => {

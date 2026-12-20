@@ -73,36 +73,31 @@
   gap: 0.2rem;
 }
 
-.forward-dir-options button {
+.forward-dir-options button.btn {
   min-width: 0;
   width: 1.8rem;
   height: 1.8rem;
   border-radius: 0.7rem;
   box-shadow: 0 0 1rem #333;
 
+  --btn-icon-size: 1.3rem;
+
   color: #fff;
 
   cursor: pointer;
 }
 
-#forward-dir-icon:active {
-  transform: scale(1);
-}
-
-#px-dir { background: radial-gradient(ellipse, #f00, #600); }
-#py-dir { background: radial-gradient(ellipse, #0f0, #060); }
-#pz-dir { background: radial-gradient(ellipse, #00f, #006); }
-#nx-dir { background: radial-gradient(ellipse, #600, #f00); }
-#ny-dir { background: radial-gradient(ellipse, #060, #0f0); }
-#nz-dir { background: radial-gradient(ellipse, #006, #00f); }
+#px-dir > .btn-visual { background: radial-gradient(ellipse, #f00, #600); }
+#py-dir > .btn-visual { background: radial-gradient(ellipse, #0f0, #060); }
+#pz-dir > .btn-visual { background: radial-gradient(ellipse, #00f, #006); }
+#nx-dir > .btn-visual { background: radial-gradient(ellipse, #600, #f00); }
+#ny-dir > .btn-visual { background: radial-gradient(ellipse, #060, #0f0); }
+#nz-dir > .btn-visual { background: radial-gradient(ellipse, #006, #00f); }
 
 @media (min-width: 1000px) and (orientation: portrait),
        (min-height: 1000px) and (orientation: landscape)  {
-  #forward-dir-icon {
-    scale: 1.2;
-  }
 
-  .forward-dir-options button {
+  .forward-dir-options button.btn {
     width: 2rem;
     height: 2rem;
     border-radius: 0.9rem;
