@@ -1,7 +1,15 @@
+/*
+  This file is where the debugger ui is defined.
+  debugger is a panel showing performance,
+  api, and other stuff
+*/
+
 import { gsap } from "gsap";
+
 
 import { type Engine } from "@babylonjs/core/Engines/engine";
 import { type WebGPUEngine } from "@babylonjs/core/Engines/webgpuEngine";
+
 
 interface DebuggerUIConfig {
   rootSelector: string;

@@ -1,3 +1,8 @@
+/*
+  This file is where number input ui is
+  it is a component of sorts
+*/
+
 type NumberInputEvents = {
   holdStart: () => void;
   holdEnd: () => void;

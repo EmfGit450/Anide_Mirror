@@ -1,3 +1,8 @@
+/*
+  Layer creation window is defined here
+  for ts/ui/main.ts
+*/
+
 import { gsap } from "gsap";
 
 

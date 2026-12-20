@@ -1,3 +1,8 @@
+/*
+  Floating window ui is here,
+  a reusable floating window
+*/
+
 import { gsap } from "gsap";
 
 

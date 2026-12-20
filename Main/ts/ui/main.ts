@@ -1,3 +1,8 @@
+/*
+  This file is where the ui components are linked together
+  the ui class
+*/
+
 import { gsap } from "gsap";
 
 

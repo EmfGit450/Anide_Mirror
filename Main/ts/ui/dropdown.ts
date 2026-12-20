@@ -1,3 +1,8 @@
+/*
+  This file is where dropdown ui is
+  it is a component of sorts
+*/
+
 import { gsap } from "gsap";
 
 
