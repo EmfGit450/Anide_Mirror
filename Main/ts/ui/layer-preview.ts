@@ -8,6 +8,8 @@ import { gsap } from "gsap";
 
 import { type Scene } from "@babylonjs/core/scene";
 
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
+
 import { type Mesh } from "@babylonjs/core/Meshes/mesh";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateLathe } from "@babylonjs/core/Meshes/Builders/latheBuilder";
@@ -24,6 +26,7 @@ import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
 
 
 export class LayerPreview {
+  rootNode: TransformNode;
   gizmo: AxisDragGizmo;
 
   gizmoMesh: Mesh;
@@ -36,6 +39,9 @@ export class LayerPreview {
 
 
   constructor(previewScene: Scene, utilLayer: UtilityLayerRenderer) {
+    this.rootNode = new TransformNode("layer preview node", previewScene);
+    this.rootNode.rotationQuaternion = Quaternion.Identity();
+
     this.gizmoLatheProfile = [
       new Vector3(0, 0, 0),
       new Vector3(0.001044209537760413, 0.0000684411090095168, 0),
@@ -117,11 +123,13 @@ export class LayerPreview {
 
     this.gizmoMesh.material = gizmoMat;
 
+    this.gizmoMesh.setParent(this.rootNode);
+
     this.gizmo.setCustomMesh(this.gizmoMesh);
 
-      this.preview = CreateBox("layer preview", { size: 2.5 }, previewScene);
+    this.preview = CreateBox("layer preview", { size: 2.5 }, previewScene);
 
-      const previewMat = new StandardMaterial("layer preview mat", previewScene);
+    const previewMat = new StandardMaterial("layer preview mat", previewScene);
     previewMat.diffuseColor = new Color3(0x2a / 255, 0x9d / 255, 0xff / 255);
     previewMat.specularColor = Color3.Black();
     previewMat.emissiveColor = Color3.Black();
@@ -132,6 +140,8 @@ export class LayerPreview {
     this.preview.enableEdgesRendering();
     this.preview.edgesWidth = 10;
     this.preview.edgesColor = new Color4(1, 1, 1, 0);
+
+    this.preview.setParent(this.rootNode);
 
     this.gizmo.attachedMesh = this.preview;
   }
@@ -160,6 +170,7 @@ export class LayerPreview {
     });
   }
 
+
   tweenShape(x: number, y: number, z: number) {
     gsap.to(this.preview.scaling, {
       x, y, z,
@@ -168,6 +179,7 @@ export class LayerPreview {
       overwrite: "auto"
     });
   }
+
 
   destroy() {
     if (this.toggled) {

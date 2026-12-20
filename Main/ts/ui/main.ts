@@ -21,10 +21,6 @@ import { NetworkRenderer, ForwardDirection } from "../network-renderer";
 interface SettingsConfig {
   rootSelector: string;
   togglerSelector: string;
-
-  settingsSelectors: {
-    themeToggle: string;
-  };
 }
 
 interface BuilderConfig {
@@ -132,7 +128,7 @@ export class UI {
       toggler: document.querySelector(settingsConfig.togglerSelector)!,
 
       settings: {
-        themeToggle: document.querySelector(settingsConfig.settingsSelectors.themeToggle)!
+        themeToggle: document.createElement("button") //need functionality later
       }
     }
 

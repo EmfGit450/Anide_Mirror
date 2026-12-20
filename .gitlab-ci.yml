@@ -1,0 +1,17 @@
+pages:
+  image: oven/bun:1.4.5
+  stage: deploy
+  script:
+    - cd Main
+    - bun ci
+    - bun run build:prod
+    - cd ..
+    - mkdir -p public
+    - cp -r Main/dist/* public/
+    - cp index.* public/
+  artifacts:
+    paths:
+      - public
+    expire_in: 3 days
+  only:
+    - main

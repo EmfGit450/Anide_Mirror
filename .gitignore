@@ -1,5 +1,4 @@
 .mailmap
-.gitlab-ci.yml
 push
 node_modules/
 dist/
