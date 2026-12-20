@@ -11,6 +11,9 @@ import { type Engine } from "@babylonjs/core/Engines/engine";
 import { type WebGPUEngine } from "@babylonjs/core/Engines/webgpuEngine";
 
 
+import { createButton } from "./button";
+
+
 interface DebuggerUIConfig {
   rootSelector: string;
 
@@ -49,10 +52,8 @@ export class DebuggerUI {
 
     performance.append(performanceLabel, fpsValue, frameTimeValue);
 
-    const debugToggleBtn = document.createElement("button");
-    debugToggleBtn.id = "debugger-toggle-btn";
     // Modified - shrink by Barudak Lier on IconScout[iconscout.com]
-    debugToggleBtn.innerHTML = `
+    const debugToggleBtn = createButton(`
       <svg viewBox="0 0 32 32">
         <g transform-origin="center" transform="scale(0.6)">
           <path d="M18.09268 12.75058c.10934.68189.7718 1.20826 1.45618 1.20992 0 0 6.23915 0 6.23915 0 1.96865-.03352 1.97283-2.96501-.00007-2.99901.00007 0-2.61919 0-2.61919 0l7.89193-7.89241c.58574-.58574.58574-1.53514 0-2.12039-.58574-.58574-1.53465-.58574-2.12039 0l-7.89193 7.89193V6.22136c-.03198-1.96805-2.96586-1.97294-2.99901.00007 0-.00007 0 6.23957 0 6.23957C18.06271 12.55742 18.07039 12.65393 18.09268 12.75058z" />
@@ -61,7 +62,8 @@ export class DebuggerUI {
           <path d="M23.16877 21.04704h2.61925c1.96806-.03177 1.97281-2.96605-.00007-2.99901.00007 0-6.23909 0-6.23909 0-.39021.02996-.78011.15456-1.05177.45031-.29372.27176-.41828.65998-.44772 1.0492-.00002-.00001-.00002 6.23963-.00002 6.23963.03377 1.96893 2.96488 1.97271 2.99901-.00006 0 .00006 0-2.61919 0-2.61919l7.89193 7.89193c.58574.58574 1.53465.58574 2.12039 0 .58574-.58526.58574-1.53465 0-2.12039L23.16877 21.04704z" />
         </g>
       </svg>
-    `;
+    `).button;
+    debugToggleBtn.setAttribute("id", "debugger-toggle-btn")
 
     debuggerTop.append(performance, debugToggleBtn);
 

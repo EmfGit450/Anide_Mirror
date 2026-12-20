@@ -150,10 +150,14 @@ button.btn > .btn-visual > .btn-icon {
   pointer-events: none;
 }
 
-button.btn > .btn-visual svg {
+button.btn > .btn-visual .btn-img {
   display: block;
   width: calc(var(--btn-icon-size) * var(--btn-active-scale));
   height: calc(var(--btn-icon-size) * var(--btn-active-scale));
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 /*End*/
 
