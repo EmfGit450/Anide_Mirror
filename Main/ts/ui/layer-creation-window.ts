@@ -245,7 +245,9 @@ export class LayerCreationWindowUI {
     });
 
     activationDropdown.on("change", (value: string) => {
-      //need listners set up for this
+      for (const callback of this.listeners["beforeActivationChange"]) {
+        callback(value);
+      }
     })
 
     const shapeConfig = document.createElement("div");

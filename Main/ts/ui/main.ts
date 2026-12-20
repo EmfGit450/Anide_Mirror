@@ -28,25 +28,12 @@ interface SettingsConfig {
 }
 
 interface BuilderConfig {
-  rootSelector: string;
   togglerSelector: string;
 
   networkRenderer: NetworkRenderer;
 
   scene: Scene;
   utilLayer: UtilityLayerRenderer;
-
-  actionButtonSelectors: {
-    addLayerSelector: string;
-  };
-
-  settings: {
-    forwardDirButtonSelectors: {
-      px: string, nx: string,
-      py: string, ny: string,
-      pz: string, nz: string,
-    };
-  }
 }
 
 
@@ -117,7 +104,7 @@ export class UI {
 
 
   constructor(settingsConfig: SettingsConfig,
-              builderConfig: BuilderConfig) {
+    builderConfig: BuilderConfig) {
     //Init Start
     this.state = {
       settings: {
@@ -153,11 +140,11 @@ export class UI {
     const layerPreview = new LayerPreview(builderConfig.scene, builderConfig.utilLayer);
 
     this.builderUI = {
-      root: document.querySelector(builderConfig.rootSelector)!,
+      root: document.querySelector(".builder-panel")!,
       toggler: document.querySelector(builderConfig.togglerSelector)!,
 
       actions: {
-        addLayer: document.querySelector(builderConfig.actionButtonSelectors.addLayerSelector)!
+        addLayer: document.createElement("button")
       },
 
       layerCreationWindow: new LayerCreationWindowUI({
@@ -169,9 +156,9 @@ export class UI {
 
       settings: {
         forwardDirButtons: {
-          px: document.querySelector(builderConfig.settings.forwardDirButtonSelectors.px)!, nx: document.querySelector(builderConfig.settings.forwardDirButtonSelectors.nx)!,
-          py: document.querySelector(builderConfig.settings.forwardDirButtonSelectors.py)!, ny: document.querySelector(builderConfig.settings.forwardDirButtonSelectors.ny)!,
-          pz: document.querySelector(builderConfig.settings.forwardDirButtonSelectors.pz)!, nz: document.querySelector(builderConfig.settings.forwardDirButtonSelectors.nz)!
+          px: document.createElement("button"), nx: document.createElement("button"),
+          py: document.createElement("button"), ny: document.createElement("button"),
+          pz: document.createElement("button"), nz: document.createElement("button")
         }
       }
     }
@@ -232,17 +219,101 @@ export class UI {
     //Builder Start
 
     //Forward Direction Start
-    const forwardDirButtons = this.builderUI.settings.forwardDirButtons;
+    const forwardDirButtons = Object.values(this.builderUI.settings.forwardDirButtons);
 
-    forwardDirButtons.px.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.PositiveX); });
-    forwardDirButtons.py.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.PositiveY); });
-    forwardDirButtons.pz.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.PositiveZ); });
-    forwardDirButtons.nx.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.NegativeX); });
-    forwardDirButtons.ny.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.NegativeY); });
-    forwardDirButtons.nz.addEventListener("click", () => { builderConfig.networkRenderer.setForwardDirection(ForwardDirection.NegativeZ); });
+    const plusSVGString = `
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M 3 12 L 21 12 M 12 3 L 12 21"
+          stroke="#fff"
+          stroke-linecap="round"
+          stroke-width="3"
+        />
+      </svg>
+    `;
+
+    const minusSVGString = `
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M 4 12 L 20 12"
+          stroke="#fff"
+          stroke-linecap="round"
+          stroke-width="3"
+        />
+      </svg>
+    `;
+
+    for (let i = 0; i < 6; i++) {
+      switch (i) {
+        case 0:
+          forwardDirButtons[i]!.setAttribute("id", "px-dir");
+          break;
+        case 3:
+          forwardDirButtons[i]!.setAttribute("id", "nx-dir");
+          break;
+        case 1:
+          forwardDirButtons[i]!.setAttribute("id", "py-dir");
+          break;
+        case 4:
+          forwardDirButtons[i]!.setAttribute("id", "ny-dir");
+          break;
+        case 2:
+          forwardDirButtons[i]!.setAttribute("id", "pz-dir");
+          break;
+        case 5:
+          forwardDirButtons[i]!.setAttribute("id", "nz-dir");
+          break;
+      }
+
+      if (i < 3) {
+        forwardDirButtons[i]!.innerHTML = plusSVGString;
+      }
+      else {
+        forwardDirButtons[i]!.innerHTML = minusSVGString;
+      }
+
+      document.querySelector(".forward-dir-options")!.append(forwardDirButtons[i]!);
+
+      forwardDirButtons[i]!.addEventListener("click", () => {
+        /*
+          Buttons are created px, py, pz, nx, ...
+          but the enum for forward dir is enumerated px, nx, py, ...
+          the formula maps one to the to other
+        */
+
+        builderConfig.networkRenderer.setForwardDirection((i == 5 ? 5 : (2 * i) % 5) as ForwardDirection);
+      });
+    }
     //Forward Direction End
 
     //Create Layer Button Start
+    this.builderUI.actions.addLayer.innerHTML = `
+      <svg viewBox="0 0 32 32">
+        <path
+          d="M 5 5 A 2.5 2.5 0 1 0 0 5 A 2.5 2.5 0 1 0 5 5
+             M 10.5 4 A 2.5 2.5 0 1 0 5.5 4 A 2.5 2.5 0 1 0 10.5 4
+             M 16 3 A 2.5 2.5 0 1 0 11 3 A 2.5 2.5 0 1 0 16 3
+             M 21.5 2 A 2.5 2.5 0 1 0 16.5 2 A 2.5 2.5 0 1 0 21.5 2
+             M 5 10.5 A 2.5 2.5 0 1 0 0 10.5 A 2.5 2.5 0 1 0 5 10.5
+             M 10.5 9.5 A 2.5 2.5 0 1 0 5.5 9.5 A 2.5 2.5 0 1 0 10.5 9.5
+             M 16 8.5 A 2.5 2.5 0 1 0 11 8.5 A 2.5 2.5 0 1 0 16 8.5
+             M 21.5 7.5 A 2.5 2.5 0 1 0 16.5 7.5 A 2.5 2.5 0 1 0 21.5 7.5
+             M 5 16 A 2.5 2.5 0 1 0 0 16 A 2.5 2.5 0 1 0 5 16
+             M 10.5 15 A 2.5 2.5 0 1 0 5.5 15 A 2.5 2.5 0 1 0 10.5 15
+             M 16 14 A 2.5 2.5 0 1 0 11 14 A 2.5 2.5 0 1 0 16 14
+             M 21.5 13 A 2.5 2.5 0 1 0 16.5 13 A 2.5 2.5 0 1 0 21.5 13
+             M 5 21.5 A 2.5 2.5 0 1 0 0 21.5 A 2.5 2.5 0 1 0 5 21.5
+             M 10.5 20.5 A 2.5 2.5 0 1 0 5.5 20.5 A 2.5 2.5 0 1 0 10.5 20.5
+             M 16 19.5 A 2.5 2.5 0 1 0 11 19.5 A 2.5 2.5 0 1 0 16 19.5
+             M 21.5 18.5 A 2.5 2.5 0 1 0 16.5 18.5 A 2.5 2.5 0 1 0 21.5 18.5"
+          transform-origin="center"
+          transform="translate(6.5, 6) scale(1.25)"
+        />
+      </svg>
+    `;
+
+    document.querySelector(".editor-menu")!.append(this.builderUI.actions.addLayer);
+
     this.builderUI.actions.addLayer.addEventListener("click", () => {
       this.state.builder.layerCreation.toggled = !this.state.builder.layerCreation.toggled;
 
@@ -260,7 +331,9 @@ export class UI {
     this.builderUI.layerCreationWindow.tween("root", { scale: 0, duration: 0 });
 
     //Activation Start
-
+    this.builderUI.layerCreationWindow.on("beforeActivationChange", (value: string) => {
+      this.state.builder.layerCreation.activation = value;
+    });
     //Activation End
 
     //Shape Start

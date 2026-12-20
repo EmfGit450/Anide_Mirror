@@ -1,1 +1,4 @@
 add gizmo drag glow toggle tween
+
+before glow, got bugs to fix, for instance
+- jittery scale transition for all buttons in apps

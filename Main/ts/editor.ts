@@ -68,7 +68,7 @@ function createCamera(canvas: HTMLCanvasElement, scene: Scene) {
 //Init End
 
 async function Main() {
-  const canvas = document.getElementById("mainCanvas") as HTMLCanvasElement;
+  const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement;
   engine = await createEngine(canvas);
   const scene = new Scene(engine);
 
@@ -100,19 +100,7 @@ async function Main() {
     networkRenderer: netRenderer,
 
     scene,
-    utilLayer: new UtilityLayerRenderer(scene),
-
-    actionButtonSelectors: {
-      addLayerSelector: "#create-layer"
-    },
-
-    settings: {
-      forwardDirButtonSelectors: {
-        px: "#px-dir", nx: "#nx-dir",
-        py: "#py-dir", ny: "#ny-dir",
-        pz: "#pz-dir", nz: "#nz-dir"
-      }
-    }
+    utilLayer: new UtilityLayerRenderer(scene)
   };
 
 
