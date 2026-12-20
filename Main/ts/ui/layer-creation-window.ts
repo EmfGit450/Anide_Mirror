@@ -4,9 +4,17 @@ import { gsap } from "gsap";
 import { DropdownUI } from "./dropdown";
 import { NumberInputUI } from "./number-input";
 
+import { LayerPreview } from "./layer-preview";
+
+
+type LayerCreationWindowEvents = {
+  beforeActivationChange: (activation: string) => void;
+  beforeShapeChange: (nextF: number, nextV: number, nextH: number) => void;
+}
+
 
 export class LayerCreationWindowUI {
-  state: {
+  private state: {
     collapsed: boolean;
 
     pointerId: number | undefined;
@@ -20,12 +28,19 @@ export class LayerCreationWindowUI {
     transY: number;
   };
 
+  private listeners: { [E in keyof LayerCreationWindowEvents]: LayerCreationWindowEvents[E][] } = {
+    beforeActivationChange: [],
+    beforeShapeChange: []
+  }
+
 
   private floatingWindow: HTMLDivElement
 
 
   constructor(config: {
     startPos: { x: number, y: number };
+
+    layerPreview: LayerPreview;
   }) {
     //Init Start
     this.state = {
@@ -224,6 +239,10 @@ export class LayerCreationWindowUI {
       initialValueIndex: 0
     });
 
+    activationDropdown.on("change", (value: string) => {
+      //need listners set up for this
+    })
+
     const shapeConfig = document.createElement("div");
     shapeConfig.classList.add("shape-config");
     shapeConfig.style.userSelect = "none";
@@ -251,6 +270,46 @@ export class LayerCreationWindowUI {
     const forward = new NumberInputUI(numberInputConfig);
     const vertical = new NumberInputUI(numberInputConfig);
     const horizontal = new NumberInputUI(numberInputConfig);
+
+    forward.on("beforeChange", (next: number) => {
+      const v = vertical.value;
+      const h = horizontal.value;
+
+      if (next * v * h > 1000) return false;
+
+      for (const callback of this.listeners["beforeShapeChange"]) {
+        callback(next, v, h);
+      }
+      config.layerPreview.tweenShape(next, v, h);
+
+      return true;
+    });
+    vertical.on("beforeChange", (next: number) => {
+      const f = forward.value;
+      const h = horizontal.value;
+
+      if (f * next * h > 1000) return false;
+
+      for (const callback of this.listeners["beforeShapeChange"]) {
+        callback(f, next, h);
+      }
+      config.layerPreview.tweenShape(f, next, h);
+
+      return true;
+    });
+    horizontal.on("beforeChange", (next: number) => {
+      const f = forward.value;
+      const v = vertical.value;
+
+      if (f * v * next > 1000) return false;
+
+      for (const callback of this.listeners["beforeShapeChange"]) {
+        callback(f, v, next);
+      }
+      config.layerPreview.tweenShape(f, v, next);
+
+      return true;
+    });
 
     shapeConfig.append(shapeLabel, shapeNumberInputs);
 
@@ -283,6 +342,11 @@ export class LayerCreationWindowUI {
     this.floatingWindow.append(collapsiblesWrapper, confirm);
 
     document.body.append(this.floatingWindow);
+  }
+
+
+  on<E extends keyof LayerCreationWindowEvents>(event: E, callback: LayerCreationWindowEvents[E]) {
+    this.listeners[event].push(callback);
   }
 
 

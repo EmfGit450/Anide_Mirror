@@ -1,3 +1,10 @@
+type NumberInputEvents = {
+  holdStart: () => void;
+  holdEnd: () => void;
+  beforeChange: (next: number) => boolean;
+}
+
+
 interface NumberInputConfig {
   root: HTMLElement | string;
 
@@ -9,17 +16,15 @@ interface NumberInputConfig {
 }
 
 export class NumberInputUI {
-  private value: number;
+  private _value: number;
   private min: number;
   private max: number;
 
-  //called on hold start
-  callbacks: {
-    holdStart: () => void;
-    beforeChange: (next: number) => boolean;
-    holdEnd: () => void;
+  private listeners: { [E in keyof NumberInputEvents]: NumberInputEvents[E][] } = {
+    holdStart: [],
+    beforeChange: [],
+    holdEnd: []
   }
-  //called on hold end
 
 
   private incrementIntervalId: number | undefined;
@@ -29,37 +34,42 @@ export class NumberInputUI {
   private decrementStartedAt: number = 0;
 
 
+  private valueEl: HTMLLabelElement;
+
+
   constructor(config: NumberInputConfig) {
     //Init Start
-    this.value = config.initial ?? 1;
+    this._value = config.initial ?? 1;
 
     this.min = config.min ?? -Infinity;
     this.max = config.max ?? Infinity;
 
-    this.callbacks = {
-      holdStart: () => { },
-      //@ts-ignore (ignore unused var "next")
-      beforeChange: (next: number) => true,
-      holdEnd: () => {}
-    }
-
     const numInputDiv = document.createElement("div");
     numInputDiv.classList.add("number-input");
-    numInputDiv.innerHTML = `
-      <button class="number-input-incrementer">
-        <svg viewBox="0 0 6 6">
-          <path d="M 1 5 L 3 3 M 3 3 L 5 5" stroke-linejoin="round" stroke-linecap="round" stroke="#fff"/>
-        </svg>
-      </button>
 
-      <label class="number-input-value">${this.value}</label>
-
-      <button class="number-input-decrementer">
-        <svg viewBox="0 0 6 6" >
-          <path d="M 1 5 L 3 3 M 3 3 L 5 5" stroke-linejoin="round" stroke-linecap="round" stroke="#fff" transform-origin="center" transform="rotate(180)"/>
-        </svg>
-      </button>
+    const incrementer = document.createElement("button");
+    incrementer.classList.add("number-input-incrementer");
+    incrementer.innerHTML = `
+      <svg viewBox="0 0 6 6">
+        <path d="M 1 5 L 3 3 M 3 3 L 5 5" stroke-linejoin="round" stroke-linecap="round" stroke="#fff"/>
+      </svg>
     `;
+
+    const valueEl = document.createElement("label");
+    valueEl.classList.add("number-input-value");
+    valueEl.textContent = `${this._value}`;
+
+    const decrementer = document.createElement("button");
+    decrementer.classList.add("number-input-decrementer");
+    decrementer.innerHTML = `
+      <svg viewBox="0 0 6 6">
+        <path d="M 1 5 L 3 3 M 3 3 L 5 5" stroke-linejoin="round" stroke-linecap="round" stroke="#fff" transform-origin="center" transform="rotate(180)"/>
+      </svg>
+    `;
+
+    numInputDiv.append(incrementer, valueEl, decrementer);
+
+    this.valueEl = valueEl;
 
     if (typeof config.root == "string") {
       const root = document.querySelector(config.root);
@@ -73,15 +83,6 @@ export class NumberInputUI {
     }
 
     Object.assign(numInputDiv.style, config.stylesObject);
-
-    const incrementer = numInputDiv.children[0]! as HTMLButtonElement;
-    const valueEl = numInputDiv.children[1]!;
-    const decrementer = numInputDiv.children[2]! as HTMLButtonElement;
-
-    this.setValue = (num: number) => {
-      this.value = Math.min(this.max, Math.max(this.min, num));
-      valueEl.textContent = `${this.value}`;
-    }
     //Init End
 
     //Incrementer Start
@@ -89,7 +90,9 @@ export class NumberInputUI {
       if (this.incrementIntervalId !== undefined) clearTimeout(this.incrementIntervalId);
       this.incrementIntervalId = undefined;
 
-      this.callbacks.holdEnd();
+      for (const callback of this.listeners["holdEnd"]) {
+        callback();
+      }
 
       document.removeEventListener("pointerup", stopIncrementing);
       document.removeEventListener("pointerleave", stopIncrementing);
@@ -97,14 +100,18 @@ export class NumberInputUI {
     };
 
     const incrementOnce = (): boolean => {
-      if (this.value >= this.max) return false;
+      if (this._value >= this.max) return false;
 
-      const nextValue = this.value + 1;
-      if (this.callbacks.beforeChange(nextValue) === false) return false;
+      const nextValue = this._value + 1;
 
-      this.value = nextValue;
-      valueEl!.textContent = String(this.value);
-      return this.value < this.max;
+      for (const callback of this.listeners["beforeChange"]) {
+        //if any of them return false, return false
+        if (callback(nextValue) == false) return false;
+      }
+
+      this._value = nextValue;
+      valueEl!.textContent = String(this._value);
+      return this._value < this.max;
     };
 
     const scheduleNextIncrement = (delay: number) => {
@@ -128,7 +135,9 @@ export class NumberInputUI {
 
       if (!incrementOnce()) return;
 
-      this.callbacks.holdStart();
+      for (const callback of this.listeners["holdStart"]) {
+        callback();
+      }
 
       this.incrementStartedAt = performance.now();
       document.addEventListener("pointerup", stopIncrementing);
@@ -144,7 +153,9 @@ export class NumberInputUI {
       if (this.decrementIntervalId !== undefined) clearTimeout(this.decrementIntervalId);
       this.decrementIntervalId = undefined;
 
-      this.callbacks.holdEnd();
+      for (const callback of this.listeners["holdEnd"]) {
+        callback();
+      }
 
       document.removeEventListener("pointerup", stopDecrementing);
       document.removeEventListener("pointerleave", stopDecrementing);
@@ -152,14 +163,18 @@ export class NumberInputUI {
     };
 
     const decrementOnce = (): boolean => {
-      if (this.value <= this.min) return false;
+      if (this._value <= this.min) return false;
 
-      const nextValue = this.value - 1;
-      if (this.callbacks.beforeChange(nextValue) === false) return false;
+      const nextValue = this._value - 1;
 
-      this.value = nextValue;
-      valueEl!.textContent = String(this.value);
-      return this.value > this.min;
+      for (const callback of this.listeners["beforeChange"]) {
+        //if any of them return false, return false
+        if (callback(nextValue) == false) return false;
+      }
+
+      this._value = nextValue;
+      valueEl!.textContent = String(this._value);
+      return this._value > this.min;
     };
 
     const scheduleNextDecrement = (delay: number) => {
@@ -183,7 +198,9 @@ export class NumberInputUI {
 
       if (!decrementOnce()) return;
 
-      this.callbacks.holdStart();
+      for (const callback of this.listeners["holdStart"]) {
+        callback();
+      }
 
       this.decrementStartedAt = performance.now();
       document.addEventListener("pointerup", stopDecrementing);
@@ -195,9 +212,18 @@ export class NumberInputUI {
     //Decrementer End
   }
 
-  getValue() {
-    return this.value;
+
+  on<E extends keyof NumberInputEvents>(event: E, callback: NumberInputEvents[E]) {
+    this.listeners[event].push(callback);
   }
 
-  setValue: (num: number) => void;
+
+  get value() {
+    return this._value;
+  }
+
+  set value(num: number) {
+    this._value = Math.min(this.max, Math.max(this.min, num));
+    this.valueEl.textContent = `${this._value}`;
+  }
 }

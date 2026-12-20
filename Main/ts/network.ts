@@ -36,8 +36,8 @@ export interface Layer {
 
 
 export type NetworkEvents = {
-  addLayer: Layer;
-  addConnection: Connection;
+  addLayer: (layer: Layer) => void;
+  addConnection: (connection: Connection) => void;
 }
 
 
@@ -57,17 +57,17 @@ export class Network {
   });
 
 
-  private listeners: Map<keyof NetworkEvents, ((data: any) => void)[]> = new Map();
+  private listeners: { [E in keyof NetworkEvents]: NetworkEvents[E][]; } = {
+    addLayer: [],
+    addConnection: [],
+  };
 
 
-  constructor() {
-    this.listeners.set("addLayer", []);
-    this.listeners.set("addConnection", []);
-  }
+  constructor() {}
 
 
-  on<E extends keyof NetworkEvents>(event: E, callback: (payload: NetworkEvents[E]) => void): void {
-    this.listeners.get(event)!.push(callback);
+  on<E extends keyof NetworkEvents>(event: E, callback: NetworkEvents[E]): void {
+    this.listeners[event].push(callback);
   }
 
 
@@ -79,7 +79,7 @@ export class Network {
     this.layers.push(layer);
     this._layerCount++;
 
-    for (const callback of this.listeners.get("addLayer")!) {
+    for (const callback of this.listeners["addLayer"]) {
       callback(layer);
     }
   }
@@ -109,7 +109,7 @@ export class Network {
         break;
     }
 
-    for (const callback of this.listeners.get("addConnection")!) {
+    for (const callback of this.listeners["addConnection"]) {
       callback(connection);
     }
   }

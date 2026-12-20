@@ -1,5 +1,11 @@
 import { gsap } from "gsap";
 
+
+type DropdownEvents = {
+  change: (value: string) => void;
+}
+
+
 interface DropdownUIConfig {
   root: HTMLElement | string;
 
@@ -10,15 +16,16 @@ interface DropdownUIConfig {
 }
 
 export class DropdownUI {
-  private value: string;
+  private _value: string;
 
-  private callback: () => void;
+  private listeners: { [E in keyof DropdownEvents]: DropdownEvents[E][] } = {
+    change: []
+  };
 
   private listToggled: boolean = false;
 
   constructor(config: DropdownUIConfig) {
-    this.value = config.options[config.initialValueIndex] as string;
-    this.callback = () => { };
+    this._value = config.options[config.initialValueIndex] as string;
 
     const dropdown = document.createElement("div");
     dropdown.classList.add("dropdown");
@@ -71,15 +78,16 @@ export class DropdownUI {
           }
         }
 
-        this.value = item.textContent;
-        valueTogglerDiv.children[0]!.textContent = this.value;
+        this._value = item.textContent;
+        valueTogglerDiv.children[0]!.textContent = this._value;
 
-        this.callback();
+        for (const callback of this.listeners["change"]) {
+          callback(this._value)
+        }
       }
     });
 
     gsap.set(list, { transformOrigin: "50% 0%", scaleY: 0 });
-
     (list.children[0] as HTMLSpanElement).style.marginTop = "0.7rem";
 
 
@@ -113,11 +121,13 @@ export class DropdownUI {
     }
   }
 
-  getValue() {
-    return this.value;
+
+  on<E extends keyof DropdownEvents>(event: E, callback: DropdownEvents[E]) {
+    this.listeners[event].push(callback);
   }
 
-  setCallback(callback: () => void) {
-    this.callback = callback;
+
+  get value() {
+    return this._value;
   }
 }

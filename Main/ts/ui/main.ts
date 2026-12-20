@@ -144,8 +144,8 @@ export class UI {
       }
     }
 
-    //For FloatingWindowUI's children - layer creation window
 
+    const layerPreview = new LayerPreview(builderConfig.scene, builderConfig.utilLayer);
 
     this.builderUI = {
       root: document.querySelector(builderConfig.rootSelector)!,
@@ -156,9 +156,11 @@ export class UI {
       },
 
       layerCreationWindow: new LayerCreationWindowUI({
-        startPos: { x: 86, y: 84 }
+        startPos: { x: 86, y: 84 },
+
+        layerPreview
       }),
-      layerPreview: new LayerPreview(builderConfig.scene, builderConfig.utilLayer),
+      layerPreview,
 
       settings: {
         forwardDirButtons: {
@@ -257,40 +259,9 @@ export class UI {
     //Activation End
 
     //Shape Start
-
-    // forward.callbacks.beforeChange = ((next: number) => {
-    //   const v = vertical.getValue();
-    //   const h = horizontal.getValue();
-
-    //   if (next * v * h > 1000) return false;
-
-    //   this.state.builder.layerCreation.shape.f = next;
-    //   this.builderUI.layerPreview.tweenShape(next, v, h);
-
-    //   return true;
-    // });
-    // vertical.callbacks.beforeChange = ((next: number) => {
-    //   const f = forward.getValue();
-    //   const h = horizontal.getValue();
-
-    //   if (f * next * h > 1000) return false;
-
-    //   this.state.builder.layerCreation.shape.v = next;
-    //   this.builderUI.layerPreview.tweenShape(f, next, h);
-
-    //   return true;
-    // });
-    // horizontal.callbacks.beforeChange = ((next: number) => {
-    //   const f = forward.getValue();
-    //   const v = vertical.getValue();
-
-    //   if (f * v * next > 1000) return false;
-
-    //   this.state.builder.layerCreation.shape.h = next;
-    //   this.builderUI.layerPreview.tweenShape(f, v, next);
-
-    //   return true;
-    // });
+    this.builderUI.layerCreationWindow.on("beforeShapeChange", (f, v, h) => {
+      this.state.builder.layerCreation.shape = { f, v, h };
+    });
     //Shape End
 
     //Position Start
