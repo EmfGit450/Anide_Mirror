@@ -90,12 +90,10 @@ body {
 /*Primary Button Styling*/
 button.btn {
   position: relative;
-
   padding: 0;
   border: 0;
   background: none;
   box-shadow: none;
-
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -117,8 +115,8 @@ button.btn:active {
 
 button.btn > .btn-visual {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  left: calc((1 - var(--btn-active-scale)) / 2 * 100%);
+  top: calc((1 - var(--btn-active-scale)) / 2 * 100%);
 
   width: calc(100% * var(--btn-active-scale));
   height: calc(100% * var(--btn-active-scale));
@@ -131,17 +129,17 @@ button.btn > .btn-visual {
   box-shadow: var(--boxglow-subtle-light);
   border-radius: 1.5rem;
 
-  transform: translate(-50%, -50%) scale(calc(1 / var(--btn-active-scale)));
+  transform: none;
   transform-origin: 50% 50%;
+  scale: calc(1 / var(--btn-active-scale));
 
   pointer-events: none;
-  backface-visibility: hidden;
-  will-change: transform;
-  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: scale;
+  transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 button.btn:active > .btn-visual {
-  transform: translate(-50%, -50%) scale(1);
+  scale: 1;
 }
 
 button.btn > .btn-visual > .btn-icon {
@@ -156,7 +154,6 @@ button.btn > .btn-visual svg {
   display: block;
   width: calc(var(--btn-icon-size) * var(--btn-active-scale));
   height: calc(var(--btn-icon-size) * var(--btn-active-scale));
-  shape-rendering: geometricPrecision;
 }
 /*End*/
 

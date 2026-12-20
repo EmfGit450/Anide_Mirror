@@ -77,14 +77,14 @@
   min-width: 0;
   width: 1.8rem;
   height: 1.8rem;
+  --btn-icon-size: 1.3rem;
+  cursor: pointer;
+}
+
+.forward-dir-options button.btn > .btn-visual {
   border-radius: 0.7rem;
   box-shadow: 0 0 1rem #333;
-
-  --btn-icon-size: 1.3rem;
-
   color: #fff;
-
-  cursor: pointer;
 }
 
 #px-dir > .btn-visual { background: radial-gradient(ellipse, #f00, #600); }

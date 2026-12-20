@@ -138,6 +138,20 @@ export class UI {
 
     const layerPreview = new LayerPreview(builderConfig.scene, builderConfig.utilLayer);
 
+    const plusSVGString = `
+      <svg viewBox="0 0 24 24">
+        <path d="M 3 12 L 21 12 M 12 3 L 12 21"
+          stroke="#fff" stroke-linecap="round" stroke-width="3" />
+      </svg>
+    `;
+
+    const minusSVGString = `
+      <svg viewBox="0 0 24 24">
+        <path d="M 4 12 L 20 12"
+          stroke="#fff" stroke-linecap="round" stroke-width="3" />
+      </svg>
+    `;
+
     this.builderUI = {
       root: document.querySelector(".builder-panel")!,
       toggler: typeof builderConfig.toggler == "string"
@@ -180,9 +194,9 @@ export class UI {
 
       settings: {
         forwardDirButtons: {
-          px: createButton("").button, nx: createButton("").button,
-          py: createButton("").button, ny: createButton("").button,
-          pz: createButton("").button, nz: createButton("").button
+          px: createButton(plusSVGString).button, nx: createButton(minusSVGString).button,
+          py: createButton(plusSVGString).button, ny: createButton(minusSVGString).button,
+          pz: createButton(plusSVGString).button, nz: createButton(minusSVGString).button
         }
       }
     }
@@ -245,27 +259,7 @@ export class UI {
     //Forward Direction Start
     const forwardDirButtons = Object.values(this.builderUI.settings.forwardDirButtons);
 
-    const plusSVGString = `
-      <svg viewBox="0 0 24 24">
-        <path
-          d="M 3 12 L 21 12 M 12 3 L 12 21"
-          stroke="#fff"
-          stroke-linecap="round"
-          stroke-width="3"
-        />
-      </svg>
-    `;
 
-    const minusSVGString = `
-      <svg viewBox="0 0 24 24">
-        <path
-          d="M 4 12 L 20 12"
-          stroke="#fff"
-          stroke-linecap="round"
-          stroke-width="3"
-        />
-      </svg>
-    `;
 
     for (let i = 0; i < 6; i++) {
       switch (i) {
@@ -287,13 +281,6 @@ export class UI {
         case 5:
           forwardDirButtons[i]!.setAttribute("id", "nz-dir");
           break;
-      }
-
-      if (i < 3) {
-        forwardDirButtons[i]!.querySelector(".btn-icon")!.innerHTML = plusSVGString;
-      }
-      else {
-        forwardDirButtons[i]!.querySelector(".btn-icon")!.innerHTML = minusSVGString;
       }
 
       document.querySelector(".forward-dir-options")!.append(forwardDirButtons[i]!);

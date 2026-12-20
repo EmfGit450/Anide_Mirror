@@ -1,147 +1,34 @@
-/*Number Input UI*/
-.number-input {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.floating-window button.btn {
+  width: 1.8rem;
+  height: 1.8rem;
+  --btn-icon-size: 1.5rem;
+}
+
+.floating-window button.btn > .btn-visual {
+  background: #fff;
+  border-radius: 50%;
 }
 
 .number-input-incrementer,
 .number-input-decrementer {
   width: 1.8rem;
   height: 1rem;
-  border: 0;
-
-  background: none;
-
-  cursor: pointer;
+  --btn-icon-size: 0.8rem;
 }
 
-.number-input-incrementer:active,
-.number-input-decrementer:active {
-  box-shadow: none;
-}
-
-.number-input-value {
-  width: 2.7rem;
-
-  padding: 0.1rem;
-  border-radius: 0.3rem;
-
-  background: #fff;
-  color: #000;
-  text-align: center;
-}
-/*End*/
-
-/*Dropdown UI*/
-.dropdown {
-  position: relative;
-
-  user-select: none;
-}
-
-.dropdown-value-and-toggler {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  background: #fff;
-  color: #000;
-
-  padding-inline: 0.6rem;
-
-  border-radius: 0.6rem;
-
-  position: relative;
-  z-index: 5;
+.number-input-incrementer > .btn-visual,
+.number-input-decrementer > .btn-visual {
+  background: transparent;
+  border-radius: 0;
 }
 
 .dropdown-toggler {
   width: 1.8rem;
   height: 1.8rem;
-  border: 0px solid #000;
+  --btn-icon-size: 1.4rem;
+}
 
+.dropdown-toggler > .btn-visual {
   background: transparent;
-  box-shadow: none;
-
-  cursor: pointer;
+  border-radius: 0;
 }
-
-.dropdown-toggler svg {
-  scale: 0.85;
-}
-
-button.dropdown-toggler:active {
-  transition: 0;
-  box-shadow: none;
-  transform: none;
-}
-
-.dropdown-item-list {
-  display: flex;
-  flex-direction: column;
-
-  overflow: scroll;
-  scrollbar-color: #0000 #0000;
-
-  margin-top: -0.7rem;
-  padding: 0.5rem;
-
-  background: #eee;
-  color: #000;
-
-  max-height: 10.5rem;
-
-  border-bottom-left-radius: 0.6rem;
-  border-bottom-right-radius: 0.6rem;
-
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-
-  z-index: 4;
-}
-
-span.dropdown-list-option {
-  padding-inline: 0.2rem;
-  padding-block: 0.15rem;
-
-  cursor: pointer;
-}
-
-span.dropdown-list-option.selected {
-  transition: 0.4s;
-  background: #c2c2c2a4;
-  border-radius: 0.4rem;
-}
-/*End*/
-
-/*Floating Window*/
-.floating-window {
-  position: relative;
-
-  width: 208px;
-  height: 272px;
-  padding: 0.8rem;
-  border: 1px solid #fff;
-  border-radius: 0.7rem;
-
-  background: #0d0d0dfa;
-  color: #fff;
-}
-
-.floating-window button {
-  width: 1.8rem;
-  height: 1.8rem;
-}
-
-.floating-window button svg {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
-.floating-window button:active {
-  transform: none;
-}
-/*End*/
