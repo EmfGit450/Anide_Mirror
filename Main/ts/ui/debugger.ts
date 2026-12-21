@@ -41,12 +41,12 @@ export class DebuggerUI {
 
     // Values updated by editor.js
     const fpsValue = document.createElement("div");
-    fpsValue.id = "debugger-fps";
+    fpsValue.setAttribute("id", "debugger-fps");
     fpsValue.classList.add("value");
     fpsValue.innerHTML = "00&nbsp;fps";
 
     const frameTimeValue = document.createElement("div");
-    frameTimeValue.id = "debugger-deltaFrameTime";
+    frameTimeValue.setAttribute("id", "debugger-deltaFrameTime");
     frameTimeValue.classList.add("value");
     frameTimeValue.innerHTML = "∆&nbsp;00.00&nbsp;ms";
 
@@ -73,7 +73,7 @@ export class DebuggerUI {
     apiLabel.textContent = "API";
 
     const apiValue = document.createElement("div");
-    apiValue.id = "debugger-api";
+    apiValue.setAttribute("id", "debugger-api");
     apiValue.classList.add("value");
 
     api.append(apiLabel, apiValue);

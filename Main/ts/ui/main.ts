@@ -194,9 +194,10 @@ export class UI {
 
       settings: {
         forwardDirButtons: {
-          px: createButton(plusSVGString).button, nx: createButton(minusSVGString).button,
-          py: createButton(plusSVGString).button, ny: createButton(minusSVGString).button,
-          pz: createButton(plusSVGString).button, nz: createButton(minusSVGString).button
+          //dummy, real done later
+          px: document.createElement("button"), nx: document.createElement("button"),
+          py: document.createElement("button"), ny: document.createElement("button"),
+          pz: document.createElement("button"), nz: document.createElement("button")
         }
       }
     }
@@ -257,42 +258,26 @@ export class UI {
     //Builder Start
 
     //Forward Direction Start
-    const forwardDirButtons = Object.values(this.builderUI.settings.forwardDirButtons);
+    const forwardDirButtons = [
+      { id: "px-dir", svgString: plusSVGString, forwardDir: ForwardDirection.PositiveX },
+      { id: "nx-dir", svgString: minusSVGString, forwardDir: ForwardDirection.NegativeX },
+      { id: "py-dir", svgString: plusSVGString, forwardDir: ForwardDirection.PositiveY },
+      { id: "ny-dir", svgString: minusSVGString, forwardDir: ForwardDirection.NegativeY },
+      { id: "pz-dir", svgString: plusSVGString, forwardDir: ForwardDirection.PositiveZ },
+      { id: "nz-dir", svgString: minusSVGString, forwardDir: ForwardDirection.NegativeZ }
+    ];
 
 
 
-    for (let i = 0; i < 6; i++) {
-      switch (i) {
-        case 0:
-          forwardDirButtons[i]!.setAttribute("id", "px-dir");
-          break;
-        case 3:
-          forwardDirButtons[i]!.setAttribute("id", "nx-dir");
-          break;
-        case 1:
-          forwardDirButtons[i]!.setAttribute("id", "py-dir");
-          break;
-        case 4:
-          forwardDirButtons[i]!.setAttribute("id", "ny-dir");
-          break;
-        case 2:
-          forwardDirButtons[i]!.setAttribute("id", "pz-dir");
-          break;
-        case 5:
-          forwardDirButtons[i]!.setAttribute("id", "nz-dir");
-          break;
-      }
+    for (const buttonData of forwardDirButtons) {
+      const button = createButton(buttonData.svgString).button;
 
-      document.querySelector(".forward-dir-options")!.append(forwardDirButtons[i]!);
+      document.querySelector(".forward-dir-options")!.append(button);
+      button.setAttribute("id", buttonData.id);
 
-      forwardDirButtons[i]!.addEventListener("click", () => {
-        /*
-          Buttons are created px, py, pz, nx, ...
-          but the enum for forward dir is enumerated px, nx, py, ...
-          the formula maps one to the to other
-        */
-
-        builderConfig.networkRenderer.setForwardDirection((i == 5 ? 5 : (2 * i) % 5) as ForwardDirection);
+      button.addEventListener("click", () => {
+        builderConfig.networkRenderer.setForwardDirection(buttonData.forwardDir);
+        console.log(buttonData.id.replace("-dir", ""))
       });
     }
     //Forward Direction End

@@ -127,7 +127,7 @@ button.btn > .btn-visual {
 
   background: radial-gradient(ellipse, #f7f7f7, #dddddd);
   box-shadow: var(--boxglow-subtle-light);
-  border-radius: 1.5rem;
+  border-radius: 2rem;
 
   transform: none;
   transform-origin: 50% 50%;
